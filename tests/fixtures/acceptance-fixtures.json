@@ -1,0 +1,27 @@
+{
+  "synthetic": true,
+  "todayWib": "2026-12-08",
+  "alarmCases": [
+    {"poDate":"2026-11-01","deadlineDate":"2026-12-16","status":"berjalan","expected":"SAFE"},
+    {"poDate":"2026-11-01","deadlineDate":"2026-12-15","status":"berjalan","expected":"WARNING"},
+    {"poDate":"2026-12-01","deadlineDate":"2026-12-08","status":"berjalan","expected":"WARNING"},
+    {"poDate":"2026-11-01","deadlineDate":"2026-12-07","status":"berjalan","expected":"CRITICAL"},
+    {"poDate":"2026-11-01","deadlineDate":"2026-12-01","bapDate":"2026-12-03","status":"bap","expected":"COMPLETED_LATE","isAlarm":false},
+    {"poDate":"2026-11-01","deadlineDate":"2026-12-01","status":"bap","expected":"UNKNOWN"},
+    {"poDate":"2026-12-12","deadlineDate":"2026-12-18","status":"berjalan","expected":"WARNING"}
+  ],
+  "metricCases": {
+    "poYear":2026,
+    "records":[
+      {"poNumber":"DEMO-01","poValue":"100000000","status":"berjalan","progress":60,"poDate":"2026-11-01","plant":"Mojokerto Factory"},
+      {"poNumber":"DEMO-02","poValue":"200000000","status":"bap","progress":100,"poDate":"2026-11-01","plant":"Mojokerto Factory"},
+      {"poNumber":"DEMO-03","poValue":"300000000","status":"invoicing","progress":100,"poDate":"2026-11-01","invoiceDate":"2026-12-01","plant":"Karawang Factory"},
+      {"poNumber":"DEMO-04","poValue":"400000000","status":"terbayar","progress":100,"poDate":"2026-01-01","invoiceDate":"2026-02-01","paidDate":"2026-03-01","plant":"Karawang Factory"}
+    ],
+    "expected":{"totalCount":4,"totalValue":"1000000000","runningAvg":60,"statusShares":[10,20,30,40],"paid":"400000000","invoiceTotal":"700000000","mojokertoSubtotal":"300000000"},
+    "note":"Metric-only fixture; omitted fields not valid as complete DB rows. Test full CRUD with separate valid fixtures."
+  },
+  "progressCases":[{"current":95,"delta":10,"expected":100},{"current":0,"delta":10,"expected":10}],
+  "exportCases":[{"input":"=1+1","expectedText":"'=1+1"},{"input":"Normal PO","expectedText":"Normal PO"}],
+  "conflictCase":{"initialVersion":3,"firstWriteExpectedVersion":3,"secondWriteExpectedVersion":3,"expectedFirstVersion":4,"expectedSecondError":"CONFLICT"}
+}

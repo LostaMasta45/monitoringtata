@@ -1,0 +1,35 @@
+﻿import { NextResponse, type NextRequest } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { appOrigin, configured } from "@/lib/access";
+import { safeNext } from "@/lib/domain";
+
+export async function GET(request: NextRequest) {
+  const input = request.nextUrl.searchParams;
+  const code = input.get("code");
+  const token = input.get("token_hash");
+  const type = input.get("type");
+  const flow = input.get("flow");
+  const origin = configured() ? appOrigin() : request.nextUrl.origin;
+  if (!configured()) return NextResponse.redirect(new URL("/login?error=1", origin));
+  const db = await createClient();
+  const response =
+    token && (type === "invite" || type === "recovery")
+      ? await db.auth.verifyOtp({ token_hash: token, type })
+      : code
+        ? await db.auth.exchangeCodeForSession(code)
+        : undefined;
+
+  let path = "/login?error=1";
+  if (response && !response.error) {
+    if (flow === "recovery" || flow === "invite" || type === "invite" || type === "recovery") {
+      path = "/reset-password?mode=update";
+    } else {
+      path = safeNext(input.get("next"));
+      if (path === "/") {
+        const { data } = await db.from("workspaces").select("slug").order("created_at").limit(1).maybeSingle();
+        path = data ? "/w/" + data.slug : "/access-denied";
+      }
+    }
+  }
+  return NextResponse.redirect(new URL(path, origin));
+}

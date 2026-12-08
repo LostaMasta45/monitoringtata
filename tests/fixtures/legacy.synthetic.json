@@ -1,0 +1,13 @@
+﻿{
+  "projects": [
+    {"id":"fixture-001","poNumber":"QA-001","plant":"Mojokerto Factory","description":"Fixture validasi importer","poValue":"100000000",
+     "poDate":"2026-01-02","deadlineDate":"2026-01-20","status":"berjalan","progress":60,
+     "documents":{"po":{"name":"qa.pdf","type":"application/pdf","dataUrl":"data:application/pdf;base64,JVBERi0xLjMK"}}},
+    {"id":"fixture-002","poNumber":"QA-002","plant":"Karawang Factory","description":"Fixture tanpa tanggal BAP","poValue":"200000000",
+     "poDate":"2026-01-02","deadlineDate":"2026-01-20","status":"bap","progress":91},
+    {"id":"fixture-003","poNumber":"QA-003","plant":"Head Office Sunter","description":"Fixture nomor ganda","poValue":"500000",
+     "poDate":"2026-01-02","deadlineDate":"2026-01-20","status":"berjalan","progress":0},
+    {"id":"fixture-004","poNumber":" qa-003 ","plant":"Head Office Sunter","description":"Fixture nomor ganda","poValue":"500000",
+     "poDate":"2026-01-02","deadlineDate":"2026-01-20","status":"berjalan","progress":0}
+  ]
+}
