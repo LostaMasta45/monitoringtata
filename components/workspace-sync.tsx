@@ -20,11 +20,15 @@ function SyncConnection({ id, slug, revision, role, children }: SyncProps) {
   useEffect(() => { renderedRevision.current = revision; }, [revision]);
 
   useEffect(() => {
-    const db = createClient();
     let active = true;
     let inFlight = false;
     let forceRequested = false;
     let timer: ReturnType<typeof setTimeout>;
+    let bootTimer: ReturnType<typeof setTimeout> | undefined;
+    let check: ReturnType<typeof setInterval> | undefined;
+    let midnight: ReturnType<typeof setInterval> | undefined;
+    let cleanupChannel: (() => void) | undefined;
+
     const refresh = (force = false) => {
       forceRequested ||= force;
       clearTimeout(timer);
@@ -43,7 +47,7 @@ function SyncConnection({ id, slug, revision, role, children }: SyncProps) {
           } else if (res.ok) {
             const snapshot: { role: string; revision: number | null } = await res.json();
             if (!active) return;
-            if (forceReload || snapshot.revision === null || snapshot.revision !== renderedRevision.current || snapshot.role !== role) {
+            if (forceReload || (snapshot.revision !== null && snapshot.revision !== renderedRevision.current) || snapshot.role !== role) {
               await cache.invalidateQueries({ queryKey: ["workspace", id] });
               if (!active) return;
               router.refresh();
@@ -59,44 +63,70 @@ function SyncConnection({ id, slug, revision, role, children }: SyncProps) {
         }
       }, 175);
     };
+
     const connectivity = () => {
       setState((previous) => ({ ...previous, online: navigator.onLine }));
-      if (navigator.onLine) refresh();
+      if (navigator.onLine) refresh(false);
     };
-    // Data events and returning to the app also cover data outside the revision
-    // triggers (for example plant names). Initial subscription only checks it.
+    const onFocus = () => {
+      // Only refresh if revision actually changed so prefetched Router Cache stays instant
+      if (navigator.onLine) refresh(false);
+    };
     const refetch = () => refresh(true);
-    const channel = db
-      .channel("po:" + id)
-      .on("postgres_changes", { event: "*", schema: "public", table: "projects", filter: "workspace_id=eq." + id }, refetch)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "project_documents", filter: "workspace_id=eq." + id }, refetch)
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "project_documents", filter: "workspace_id=eq." + id }, refetch)
-      .on("postgres_changes", { event: "*", schema: "public", table: "workspace_revisions", filter: "workspace_id=eq." + id }, refetch)
-      .subscribe((status) => {
-        if (!active) return;
-        setState((previous) => ({ ...previous, connected: status === "SUBSCRIBED" }));
-        if (status === "SUBSCRIBED") refresh();
-      });
-    const check = setInterval(() => {
-      if (document.visibilityState === "visible") refresh();
-    }, 60000);
-    const midnight = setInterval(() => {
-      const now = new Date();
-      if ((now.getUTCHours() + 7) % 24 === 0 && now.getUTCMinutes() === 0) refresh(true);
-    }, 30000);
+
+    const startRealtime = () => {
+      if (!active) return;
+      const db = createClient();
+      const channel = db
+        .channel("po:" + id)
+        .on("postgres_changes", { event: "*", schema: "public", table: "projects", filter: "workspace_id=eq." + id }, refetch)
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "project_documents", filter: "workspace_id=eq." + id }, refetch)
+        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "project_documents", filter: "workspace_id=eq." + id }, refetch)
+        .on("postgres_changes", { event: "*", schema: "public", table: "workspace_revisions", filter: "workspace_id=eq." + id }, refetch)
+        .subscribe((status) => {
+          if (!active) return;
+          setState((previous) => ({ ...previous, connected: status === "SUBSCRIBED" }));
+          if (status === "SUBSCRIBED") refresh(false);
+        });
+      cleanupChannel = () => { void db.removeChannel(channel); };
+      check = setInterval(() => {
+        if (document.visibilityState === "visible") refresh(false);
+      }, 60000);
+      midnight = setInterval(() => {
+        const now = new Date();
+        if ((now.getUTCHours() + 7) % 24 === 0 && now.getUTCMinutes() === 0) refresh(true);
+      }, 30000);
+    };
+
     window.addEventListener("online", connectivity);
     window.addEventListener("offline", connectivity);
-    window.addEventListener("focus", refetch);
-    connectivity();
+    window.addEventListener("focus", onFocus);
+
+    // Defer Realtime WebSocket & session check until idle so initial paint / TBT stays 0ms
+    const ric = (window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    }).requestIdleCallback;
+    let idleHandle: number | undefined;
+    if (typeof ric === "function") {
+      idleHandle = ric(startRealtime, { timeout: 1200 });
+    } else {
+      bootTimer = setTimeout(startRealtime, 800);
+    }
+
     return () => {
       active = false;
       clearTimeout(timer);
-      clearInterval(check);
-      clearInterval(midnight);
+      if (bootTimer) clearTimeout(bootTimer);
+      if (idleHandle !== undefined) {
+        (window as Window & { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback?.(idleHandle);
+      }
+      if (check) clearInterval(check);
+      if (midnight) clearInterval(midnight);
       window.removeEventListener("online", connectivity);
       window.removeEventListener("offline", connectivity);
-      window.removeEventListener("focus", refetch);
-      void db.removeChannel(channel);
+      window.removeEventListener("focus", onFocus);
+      cleanupChannel?.();
     };
   }, [cache, id, role, router, slug]);
 

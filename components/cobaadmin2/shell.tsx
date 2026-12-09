@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -35,6 +36,11 @@ import { logout } from "@/lib/auth-actions";
 import type { NavSummary } from "@/lib/project-queries";
 import { initialsOf } from "./format";
 import { cn } from "@/lib/utils";
+
+const DashboardPostLoginIntro = dynamic(
+  () => import("@/components/page-intro-loaders").then((m) => m.DashboardPostLoginIntro),
+  { ssr: false },
+);
 
 type V2NavItem = {
   key: "overview" | "operations" | "finance" | "projects" | "portal" | "settings";
@@ -118,6 +124,7 @@ export type V2ShellProps = {
   displayName: string;
   admin: boolean;
   revision: number | null;
+  showPostLoginIntro?: boolean;
   navSummary: NavSummary;
   children: React.ReactNode;
 };
@@ -130,6 +137,7 @@ export function V2Shell({
   displayName,
   admin,
   revision,
+  showPostLoginIntro = false,
   navSummary,
   children,
 }: V2ShellProps) {
@@ -170,6 +178,39 @@ export function V2Shell({
     }
   }, []);
 
+  // Warm all sibling menu routes during browser idle so tab switching is 0ms with zero loading flicker
+  useEffect(() => {
+    const conn = (
+      navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
+    ).connection;
+    if (conn?.saveData || /(^|-)2g$/.test(conn?.effectiveType ?? "")) return;
+
+    const routes = (admin ? NAV_ITEMS : NAV_ITEMS.filter((i) => i.key === "portal"))
+      .map((item) => item.href(base))
+      .filter((href) => href !== pathname);
+
+    const warm = () => {
+      routes.forEach((href) => {
+        router.prefetch(href);
+      });
+    };
+
+    const ric = (window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    }).requestIdleCallback;
+
+    if (typeof ric === "function") {
+      const handle = ric(warm, { timeout: 600 });
+      return () => {
+        (window as Window & { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback?.(handle);
+      };
+    }
+
+    const timer = window.setTimeout(warm, 200);
+    return () => window.clearTimeout(timer);
+  }, [admin, base, pathname, router]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -193,12 +234,14 @@ export function V2Shell({
 
   return (
     <SyncProvider id={id} slug={slug} revision={revision} role={admin ? "admin" : "viewer"}>
+      {showPostLoginIntro && <DashboardPostLoginIntro initialShow={true} workspaceName={name} />}
       <div className="min-h-svh w-full" style={{ backgroundColor: "var(--v2-canvas)", color: "var(--v2-ink)" }}>
         {/* Native Mobile Sticky App Bar (< lg) */}
-        <header className="v2-mobile-topbar sticky top-0 z-30 backdrop-blur-xl lg:hidden">
+        <header className="v2-mobile-topbar sticky top-0 z-30 backdrop-blur-md lg:hidden">
           <div className="flex h-14 items-center justify-between gap-2 px-4">
             <Link
               href={`${base}/overview`}
+              prefetch={true}
               className="flex min-w-0 flex-1 items-center gap-2.5 active:opacity-80"
             >
               <span className="v2-teal-grad grid size-9 shrink-0 place-items-center rounded-full">
@@ -266,7 +309,7 @@ export function V2Shell({
                   <DropdownMenuSeparator />
                   {admin && (
                     <DropdownMenuItem asChild className="min-h-10 rounded-xl">
-                      <Link href={`${base}/portal`}>
+                      <Link href={`${base}/portal`} prefetch={true}>
                         <Globe className="size-4" />
                         Kelola Portal Publik
                       </Link>
@@ -306,6 +349,7 @@ export function V2Shell({
             <div className="flex shrink-0 items-center gap-2.5">
               <Link
                 href={`${base}/overview`}
+                prefetch={true}
                 className="flex items-center gap-2.5 transition-opacity hover:opacity-90"
               >
                 <span className="grid w-12 shrink-0 place-items-center">
@@ -324,7 +368,7 @@ export function V2Shell({
               </Link>
             </div>
 
-            {/* Center: Floating Pill Nav (Single-line, clean) */}
+            {/* Center: Floating Pill Nav (Single-line, clean, full prefetch) */}
             <nav
               aria-label="Navigasi utama"
               className="v2-pill flex h-12 min-w-0 items-center gap-1 px-1.5"
@@ -335,6 +379,8 @@ export function V2Shell({
                   <Link
                     key={item.key}
                     href={item.href(base)}
+                    prefetch={true}
+                    aria-current={active ? "page" : undefined}
                     className={cn(
                       "shrink-0 whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] leading-none transition-colors xl:px-4",
                       active
@@ -364,6 +410,7 @@ export function V2Shell({
                 </button>
                 <Link
                   href={`${base}/operations`}
+                  prefetch={true}
                   title={alarmCount > 0 ? `${alarmCount} PO dalam antrean alarm` : "Semua jadwal aman"}
                   aria-label="Antrean alarm"
                   className="relative grid size-9 place-items-center rounded-full transition-colors hover:bg-[var(--v2-tile)]"
@@ -443,7 +490,7 @@ export function V2Shell({
                   </div>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild className="rounded-xl">
-                    <Link href={`${base}/settings`}>
+                    <Link href={`${base}/settings`} prefetch={true}>
                       <Settings className="size-4" />
                       Pengaturan Workspace
                     </Link>
@@ -521,8 +568,10 @@ export function V2Shell({
                       <Link
                         key={item.key}
                         href={item.href(base)}
+                        prefetch={true}
                         title={item.title}
                         aria-label={item.title}
+                        aria-current={active ? "page" : undefined}
                         className={cn(
                           "relative grid size-9 place-items-center rounded-full transition-colors",
                           active ? "v2-dark-btn" : "hover:bg-[var(--v2-tile)]",
@@ -588,7 +637,7 @@ export function V2Shell({
         {/* Native Mobile Bottom Navigation Bar — matched to existing app ergonomics in V2 Calm Teal */}
         <nav
           aria-label="Navigasi utama ponsel"
-          className="v2-mobile-bottombar fixed inset-x-0 bottom-0 z-30 backdrop-blur-xl lg:hidden"
+          className="v2-mobile-bottombar fixed inset-x-0 bottom-0 z-30 backdrop-blur-md lg:hidden"
         >
           <ul className="mx-auto grid max-w-xl grid-flow-col auto-cols-fr gap-0.5 px-1 pt-1.5 pb-1">
             {mobileBarItems.map((item) => {
@@ -598,6 +647,7 @@ export function V2Shell({
                 <li key={item.key} className="min-w-0">
                   <Link
                     href={item.href(base)}
+                    prefetch={true}
                     aria-label={item.title}
                     aria-current={active ? "page" : undefined}
                     className="group flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 text-[11px] leading-4 font-medium transition-transform duration-150 active:scale-95"

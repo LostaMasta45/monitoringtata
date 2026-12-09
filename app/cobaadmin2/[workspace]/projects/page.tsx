@@ -14,7 +14,7 @@ import {
 import { pageMember } from "@/lib/access";
 import { readFilters, stages, urlFilters, type Search } from "@/lib/domain";
 import { getDashboard, getWorkspaceFilters, listProjects } from "@/lib/project-queries";
-import { V2KanbanBoard } from "@/components/cobaadmin2/kanban-board";
+import { V2DeferredKanbanBoard } from "@/components/cobaadmin2/deferred-kanban-board";
 import { V2ProjectsTable } from "@/components/cobaadmin2/projects-table-client";
 import { V2ScopePills } from "@/components/cobaadmin2/scope-pills";
 import { compactRupiah, formatPct, stageMeasure } from "@/components/cobaadmin2/format";
@@ -298,7 +298,7 @@ export default async function CobaAdmin2Projects({
         </>
       )}
 
-      {/* Mode Kanban Pipeline (Screen 05) */}
+      {/* Mode Kanban Pipeline (Screen 05 — Lazy-loaded @dnd-kit) */}
       {f.view === "board" && columns && (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -325,7 +325,7 @@ export default async function CobaAdmin2Projects({
             />
           </div>
 
-          <V2KanbanBoard
+          <V2DeferredKanbanBoard
             key={String(f.status)}
             columns={columns}
             slug={workspace}

@@ -20,12 +20,19 @@ export function configured() {
 export const identity = cache(async () => {
   if (!configured()) throw new AccessError("UNAVAILABLE");
   const db = await createClient();
+  // Verify JWT locally via cached JWKS first (~1ms) to avoid a redundant Auth HTTP round-trip per request.
+  const claimsRes = await db.auth.getClaims();
+  const claims = claimsRes.data?.claims;
+  if (!claimsRes.error && claims && typeof claims.sub === "string" && claims.sub.length > 0) {
+    const email = typeof claims.email === "string" ? claims.email : undefined;
+    return { db, user: { id: claims.sub, email } };
+  }
   const { data, error } = await db.auth.getUser();
   if (!data.user) {
     if (error && error.status && error.status >= 500) throw new AccessError("UNAVAILABLE");
     throw new AccessError("UNAUTHENTICATED");
   }
-  return { db, user: data.user };
+  return { db, user: { id: data.user.id, email: data.user.email } };
 });
 
 export type WorkspacePublicSettings = {

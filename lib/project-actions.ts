@@ -33,6 +33,7 @@ export async function saveProject(slug: string, input: unknown): Promise<Result<
     const data = z.object({id:uuid,version}).safeParse(res.data);
     if (!data.success) return fail("SERVER");
     revalidatePath("/w/" + slug, "layout");
+    revalidatePath("/cobaadmin2/" + slug, "layout");
     return {ok:true,data:data.data};
   } catch (error) {
     return handleError(error);
@@ -95,7 +96,10 @@ export async function updateMember(slug: string, input: unknown): Promise<Result
     const parsed = memberAction.safeParse(input);
     if (!parsed.success) return fail("VALIDATION");
     const res = await m.db.rpc("manage_member",{target:m.workspace.id,member:parsed.data.id,desired:parsed.data.desired});
-    return res.error ? dbFailure(res.error) : {ok:true,data:null};
+    if (res.error) return dbFailure(res.error);
+    revalidatePath("/w/" + slug + "/settings");
+    revalidatePath("/cobaadmin2/" + slug + "/settings");
+    return {ok:true,data:null};
   } catch (error) {
     return handleError(error);
   }
@@ -122,6 +126,8 @@ export async function updatePublicSettings(
       show_documents: parsed.data.public_show_documents,
     });
     if (res.error) return dbFailure(res.error);
+    revalidatePath("/w/" + slug, "layout");
+    revalidatePath("/cobaadmin2/" + slug, "layout");
     return { ok: true, data: parsed.data };
   } catch (error) {
     return handleError(error);

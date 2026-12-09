@@ -3,9 +3,9 @@
 const nextConfig: NextConfig = {
   output:"standalone",
   devIndicators:false,
-  // Reuse recently opened menus; mutations and revision events still invalidate
-  // the router cache. Keep intent-prefetched data on the same short lifetime.
-  experimental: { staleTimes: { dynamic: 30, static: 30 } },
+  // Reuse recently opened & prefetched menus for instant 0ms tab switching;
+  // mutations and revision events still invalidate the router cache immediately.
+  experimental: { staleTimes: { dynamic: 180, static: 300 } },
   async headers(){
     const common=[
       {key:"X-Content-Type-Options",value:"nosniff"},
@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
     return [
       {source:"/:path*",headers:common},
       {source:"/w/:path*",headers:[{key:"Cache-Control",value:"private, no-store"}]},
+      {source:"/cobaadmin2/:path*",headers:[{key:"Cache-Control",value:"private, no-store"}]},
     ];
   },
 };
