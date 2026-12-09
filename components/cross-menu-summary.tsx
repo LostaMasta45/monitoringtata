@@ -6,7 +6,7 @@ import { Separator } from "@/components/ui/separator";
 import { Money } from "@/components/project-common";
 import { Meter, TonedCard, formatShare, ratioOf } from "@/components/metric-display";
 import { HealthBar } from "@/components/progress-bars";
-import { kindLabels, urlFilters, type Search } from "@/lib/domain";
+import { kindLabels, urlFilters, type Search } from "@/lib/domain-display";
 import type { Dashboard } from "@/lib/project-queries";
 
 export function CrossMenuSummary({

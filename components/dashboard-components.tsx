@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Money, StatusBadge } from "@/components/project-common";
 import { TonedCard, Meter, formatShare, ratioOf, type Tone } from "@/components/metric-display";
-import { kindLabels, stageLabels, urlFilters, type Filters, type Search, type Stage } from "@/lib/domain";
+import { kindLabels, stageLabels, urlFilters, type Filters, type Search, type Stage } from "@/lib/domain-display";
 import type { Dashboard } from "@/lib/project-queries";
 import { cn } from "@/lib/utils";
 

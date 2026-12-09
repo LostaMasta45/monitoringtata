@@ -13,7 +13,7 @@ import { Alarm, Money, StatusBadge } from "@/components/project-common";
 import { Meter, TonedCard } from "@/components/metric-display";
 import { SectionPanel } from "@/components/dashboard-components";
 import { MilestoneStepper } from "@/components/progress-bars";
-import { formatDate, kindLabels, kinds, type DocumentKind, type Project } from "@/lib/domain";
+import { formatDate, kindLabels, kinds, type DocumentKind, type Project } from "@/lib/domain-display";
 import type { ActivityItem, Document } from "@/lib/project-queries";
 
 const events: Record<string, string> = {

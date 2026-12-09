@@ -6,7 +6,7 @@ import { CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DistributionBar, SectionPanel, projectLink } from "@/components/dashboard-components";
 import { Money, StatusBadge } from "@/components/project-common";
 import { Meter, TonedCard, ratioOf } from "@/components/metric-display";
-import { formatDate, kindLabels, urlFilters, type Project, type Search } from "@/lib/domain";
+import { formatDate, kindLabels, urlFilters, type Project, type Search } from "@/lib/domain-display";
 import type { Dashboard } from "@/lib/project-queries";
 
 type ViewerScope = { base: string; scope: Search };

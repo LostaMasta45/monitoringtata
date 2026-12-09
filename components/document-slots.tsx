@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Dialog,DialogContent,DialogDescription,DialogFooter,DialogHeader,DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { formatDate,kindLabels,kinds,type DocumentKind,type Project } from "@/lib/domain";
+import { formatDate,kindLabels,kinds,type DocumentKind,type Project } from "@/lib/domain-display";
 import type { Document } from "@/lib/project-queries";
 import { useOnline } from "@/components/workspace-sync";
 

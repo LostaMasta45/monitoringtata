@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { AlertDialog, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { kindLabels, kinds, stageLabels, stages, todayWib, type Project, type Stage } from "@/lib/domain";
+import { kindLabels, kinds, stageLabels, stages, todayWib, type Project, type Stage } from "@/lib/domain-display";
 import { saveProject } from "@/lib/project-actions";
 import { useOnline } from "@/components/workspace-sync";
 

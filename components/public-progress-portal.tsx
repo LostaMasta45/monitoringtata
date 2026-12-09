@@ -41,7 +41,7 @@ import {
   type Plant,
   type ProjectList,
   type Search,
-} from "@/lib/domain";
+} from "@/lib/domain-display";
 import type { Dashboard } from "@/lib/project-queries";
 import { cn } from "@/lib/utils";
 

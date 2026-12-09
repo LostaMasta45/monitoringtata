@@ -3,7 +3,7 @@ import { AlertCircle, CalendarClock, CircleCheck, CircleHelp, ClipboardList, Plu
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { alarmLabel, rupiah, stageLabels, type Project, type Stage } from "@/lib/domain";
+import { alarmLabel, rupiah, stageLabels, type Project, type Stage } from "@/lib/domain-display";
 import { cn } from "@/lib/utils";
 
 export const stageStyles: Record<Stage, string> = {

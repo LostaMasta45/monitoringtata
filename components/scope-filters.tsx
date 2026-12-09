@@ -2,13 +2,12 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Calendar, Factory } from "lucide-react";
-import { readFilters, stages, todayWib, type Plant } from "@/lib/domain";
+import { stages, todayWib, type Plant, type Filters } from "@/lib/domain-display";
 
-export function ScopeFilters({ plants, years }: { plants: Plant[]; years: number[] }) {
+export function ScopeFilters({ plants, years, selection: f }: { plants: Plant[]; years: number[]; selection: Pick<Filters, "year" | "plant"> }) {
   const path = usePathname();
   const router = useRouter();
   const search = useSearchParams();
-  const f = readFilters(Object.fromEntries(search));
   const current = Number(todayWib().slice(0, 4));
   const options = [...new Set([current, ...years, ...(f.year ? [f.year] : [])])].sort((a, b) => b - a);
 

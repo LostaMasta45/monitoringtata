@@ -11,7 +11,7 @@ import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/componen
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { inviteMember, updateMember, updatePublicSettings } from "@/lib/project-actions";
-import { formatDate, type Role } from "@/lib/domain";
+import { formatDate, type Role } from "@/lib/domain-display";
 import { useOnline } from "@/components/workspace-sync";
 
 export type WorkspaceMember = { user_id: string; email: string; role: Role; created_at: string };

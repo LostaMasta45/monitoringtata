@@ -5,7 +5,7 @@ import { Download, FileSpreadsheet, FileText, ImageIcon, LoaderCircle } from "lu
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { urlFilters, type Search } from "@/lib/domain";
+import { urlFilters, type Search } from "@/lib/domain-display";
 
 const formats = [
   { value: "pdf", label: "PDF", description: "Dokumen tajam, siap cetak", Icon: FileText },

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ScopeFilters } from "@/components/scope-filters";
-import { urlFilters, type Search } from "@/lib/domain";
+import { readFilters, urlFilters, type Search } from "@/lib/domain";
 import { WorkspaceLink as Link } from "@/components/workspace-link";
 import { Plus } from "lucide-react";
 
@@ -88,7 +88,7 @@ export async function WorkspacePageHeader({
       </div>
 
       <div className="border-t bg-muted/35 px-5 py-3 sm:px-6">
-        <ScopeFilters plants={plants} years={years} />
+        <ScopeFilters plants={plants} years={years} selection={readFilters(raw)} />
       </div>
     </Card>
   );

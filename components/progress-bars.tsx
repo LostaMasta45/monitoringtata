@@ -1,6 +1,6 @@
 import { Check } from "lucide-react";
 import { formatShare, ratioOf, type Tone } from "@/components/metric-display";
-import { kindLabels, kinds, stageLabels, stages, type DocumentKind, type Stage } from "@/lib/domain";
+import { kindLabels, kinds, stageLabels, stages, type DocumentKind, type Stage } from "@/lib/domain-display";
 import type { Dashboard } from "@/lib/project-queries";
 import { cn } from "@/lib/utils";
 

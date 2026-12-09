@@ -54,7 +54,7 @@ export default async function Overview({
       />
 
       <Card className="card-surface min-w-0 gap-0 px-4 py-3 sm:px-5">
-        <ScopeFilters plants={plants} years={yearsRes.data ?? []} />
+        <ScopeFilters plants={plants} years={yearsRes.data ?? []} selection={f} />
       </Card>
 
       <AlarmStrip base={base} raw={raw} data={data} />
