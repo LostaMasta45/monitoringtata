@@ -290,7 +290,7 @@ export function ProjectTable({
     },
     {
       id: "actions",
-      header: () => <span className="sr-only">Aksi</span>,
+      header: "Aksi",
       enableHiding: false,
       cell: ({ row: { original: p } }) => (
         <div className="flex items-center gap-1">
@@ -367,7 +367,7 @@ export function ProjectTable({
               {table.getHeaderGroups().map((group) => (
                 <TableRow key={group.id}>
                   {group.headers.map((header) => (
-                    <TableHead className="px-4" key={header.id}>
+                    <TableHead className={cn("px-4",header.column.id==="actions"&&"sticky right-0 z-20 border-l bg-secondary")} key={header.id}>
                       {flexRender(header.column.columnDef.header, header.getContext())}
                     </TableHead>
                   ))}
@@ -378,7 +378,7 @@ export function ProjectTable({
               {table.getRowModel().rows.map((row) => (
                 <TableRow key={row.original.id} className="transition-colors focus-within:bg-muted hover:bg-muted/50">
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell className="px-4 py-3" key={cell.id}>
+                    <TableCell className={cn("px-4 py-3",cell.column.id==="actions"&&"sticky right-0 z-10 border-l bg-card")} key={cell.id}>
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </TableCell>
                   ))}

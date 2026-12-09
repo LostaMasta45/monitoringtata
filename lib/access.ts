@@ -147,6 +147,10 @@ const messages: Record<string, string> = {
   RATE_LIMIT: "Terlalu banyak permintaan. Coba lagi nanti.", EMPTY: "Tidak ada PO untuk diekspor.",
   MIGRATION_PENDING: "Migrasi database belum diterapkan di Supabase. Jalankan file migrasi public_viewer terlebih dahulu.",
   SERVER: "Permintaan gagal. Coba lagi.",
+  EMAIL_DELIVERY: "Email undangan belum dapat dikirim. Konfigurasi pengirim email perlu diperiksa oleh Admin.",
+  EMAIL_NOT_AUTHORIZED: "Pengirim email Supabase belum mendukung alamat ini. Hubungkan SMTP khusus agar undangan dapat dikirim ke email pengguna.",
+  EMAIL_RATE_LIMIT: "Batas pengiriman email tercapai. Tunggu beberapa saat sebelum mengirim ulang.",
+  MEMBER_EXISTS: "Email sudah menjadi anggota. Perubahan Admin atau Viewer dilakukan melalui daftar anggota.",
 };
 
 export function fail(code: string, fieldErrors?: Record<string, string[]>): Extract<Result<never>, {ok: false}> {

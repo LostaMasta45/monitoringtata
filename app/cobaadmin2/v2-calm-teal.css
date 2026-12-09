@@ -1,0 +1,257 @@
+/* V2 Simple Elegant — Calm Teal Design System (scoped to /cobaadmin2) */
+
+[data-admin-preview="calm-teal"] {
+  --v2-canvas: #F3F4F6;
+  --v2-surface: #FFFFFF;
+  --v2-bar-glass: rgba(255, 255, 255, 0.9);
+  --v2-tile: #F5F6F8;
+  --v2-tile-deep: #E8EBF0;
+  --v2-kanban-col: #ECEEF2;
+  --v2-ink: #111315;
+  --v2-ink2: #4B5563;
+  --v2-ink3: #6B7280;
+  --v2-ink4: #9CA3AF;
+  --v2-divider: #E6E9EF;
+  --v2-border-soft: transparent;
+  --v2-dark: #14171A;
+  --v2-dark-top: #1C2024;
+  --v2-dark-bot: #101215;
+
+  /* Calm Teal Primary Accent */
+  --v2-accent: #0F766E;
+  --v2-accent-bright: #14B8A6;
+  --v2-accent-deep: #0D6E66;
+  --v2-accent-soft: #E6FAF7;
+  --v2-accent-soft-txt: #0F766E;
+
+  /* Semantic Chips */
+  --v2-success: #10B981;
+  --v2-success-bg: #ECFDF5;
+  --v2-success-txt: #047857;
+  --v2-warn: #F59E0B;
+  --v2-warn-bg: #FEF3C7;
+  --v2-warn-txt: #B45309;
+  --v2-danger: #EF4444;
+  --v2-danger-bg: #FEE2E2;
+  --v2-danger-txt: #B91C1C;
+  --v2-info: #2563EB;
+  --v2-info-bg: #EFF6FF;
+  --v2-info-txt: #1D4ED8;
+
+  /* Single Elevation System (Light: soft shadow, no ghost border) */
+  --v2-card-shadow: 0 2px 12px rgba(15, 23, 42, 0.045);
+  --v2-pill-shadow: 0 2px 8px rgba(15, 23, 42, 0.045);
+  --v2-card-hover-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+  --v2-bottombar-shadow: 0 -4px 20px rgba(15, 23, 42, 0.07);
+
+  /* Map global shadcn theme vars inside /cobaadmin2 */
+  --primary: var(--v2-accent);
+  --primary-foreground: #FFFFFF;
+  --ring: var(--v2-accent-bright);
+  --background: var(--v2-canvas);
+  --card: var(--v2-surface);
+  --muted: var(--v2-tile);
+  --border: #E5E7EB;
+  --foreground: var(--v2-ink);
+  --muted-foreground: var(--v2-ink3);
+
+  background-color: var(--v2-canvas);
+  color: var(--v2-ink);
+  caret-color: var(--v2-accent);
+  min-height: 100svh;
+  overscroll-behavior-y: contain;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Themed browser surfaces inside /cobaadmin2 */
+[data-admin-preview="calm-teal"] ::selection {
+  background-color: rgba(20, 184, 166, 0.22);
+  color: var(--v2-ink);
+}
+
+[data-admin-preview="calm-teal"] :focus-visible {
+  outline: 2px solid var(--v2-accent);
+  outline-offset: 2px;
+}
+
+[data-admin-preview="calm-teal"] * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--v2-tile-deep) transparent;
+}
+
+/* Optional live accent variants from Pengaturan > Tema */
+[data-admin-preview="calm-teal"][data-v2-accent="coral"] {
+  --v2-accent: #EA580C;
+  --v2-accent-bright: #F97316;
+  --v2-accent-deep: #C2410C;
+  --v2-accent-soft: #FFF7ED;
+  --v2-accent-soft-txt: #C2410C;
+}
+
+[data-admin-preview="calm-teal"][data-v2-accent="blue"] {
+  --v2-accent: #1D4ED8;
+  --v2-accent-bright: #3B82F6;
+  --v2-accent-deep: #1E40AF;
+  --v2-accent-soft: #EFF6FF;
+  --v2-accent-soft-txt: #1D4ED8;
+}
+
+/* Dark Mode for /cobaadmin2 (Single Elevation: crisp 1px hairline border, no muddy shadow) */
+.dark [data-admin-preview="calm-teal"] {
+  --v2-canvas: #0B1018;
+  --v2-surface: #121A27;
+  --v2-bar-glass: rgba(15, 22, 34, 0.9);
+  --v2-tile: #1A2435;
+  --v2-tile-deep: #243248;
+  --v2-kanban-col: #0F1622;
+  --v2-ink: #F3F6FA;
+  --v2-ink2: #C2CDDD;
+  --v2-ink3: #8A99B0;
+  --v2-ink4: #607089;
+  --v2-divider: rgba(255, 255, 255, 0.08);
+  --v2-border-soft: rgba(255, 255, 255, 0.075);
+  --v2-dark: #F3F6FA;
+  --v2-dark-top: #1E293B;
+  --v2-dark-bot: #0F172A;
+
+  --v2-accent: #14B8A6;
+  --v2-accent-bright: #2DD4BF;
+  --v2-accent-deep: #0F766E;
+  --v2-accent-soft: rgba(20, 184, 166, 0.16);
+  --v2-accent-soft-txt: #5EEAD4;
+
+  --v2-success-bg: rgba(16, 185, 129, 0.16);
+  --v2-success-txt: #34D399;
+  --v2-warn-bg: rgba(245, 158, 11, 0.16);
+  --v2-warn-txt: #FBBF24;
+  --v2-danger-bg: rgba(239, 68, 68, 0.16);
+  --v2-danger-txt: #F87171;
+  --v2-info-bg: rgba(59, 130, 246, 0.16);
+  --v2-info-txt: #60A5FA;
+
+  --v2-card-shadow: none;
+  --v2-pill-shadow: none;
+  --v2-card-hover-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+  --v2-bottombar-shadow: 0 -4px 24px rgba(0, 0, 0, 0.42);
+
+  --background: var(--v2-canvas);
+  --card: var(--v2-surface);
+  --muted: var(--v2-tile);
+  --border: #222F44;
+  --foreground: var(--v2-ink);
+  --muted-foreground: var(--v2-ink3);
+}
+
+.dark [data-admin-preview="calm-teal"] ::selection {
+  background-color: rgba(45, 212, 191, 0.26);
+  color: #FFFFFF;
+}
+
+.dark [data-admin-preview="calm-teal"][data-v2-accent="coral"] {
+  --v2-accent: #F97316;
+  --v2-accent-bright: #FB923C;
+  --v2-accent-deep: #EA580C;
+  --v2-accent-soft: rgba(249, 115, 22, 0.16);
+  --v2-accent-soft-txt: #FDBA74;
+}
+
+.dark [data-admin-preview="calm-teal"][data-v2-accent="blue"] {
+  --v2-accent: #3B82F6;
+  --v2-accent-bright: #60A5FA;
+  --v2-accent-deep: #2563EB;
+  --v2-accent-soft: rgba(59, 130, 246, 0.16);
+  --v2-accent-soft-txt: #93C5FD;
+}
+
+/* Signature V2 Surfaces — Unified 20px outer / 14px inner radius rhythm */
+.v2-card {
+  background-color: var(--v2-surface);
+  border: 1px solid var(--v2-border-soft);
+  border-radius: 20px;
+  box-shadow: var(--v2-card-shadow);
+  min-width: 0;
+}
+
+.v2-pill {
+  background-color: var(--v2-surface);
+  border: 1px solid var(--v2-border-soft);
+  border-radius: 9999px;
+  box-shadow: var(--v2-pill-shadow);
+}
+
+.v2-tile {
+  background-color: var(--v2-tile);
+  border-radius: 14px;
+  min-width: 0;
+}
+
+.v2-teal-grad {
+  background: linear-gradient(135deg, var(--v2-accent-bright) 0%, var(--v2-accent) 56%, var(--v2-accent-deep) 100%);
+  color: #FFFFFF;
+}
+
+.v2-hero-card {
+  background: linear-gradient(135deg, var(--v2-accent-bright) 0%, var(--v2-accent) 56%, var(--v2-accent-deep) 100%);
+  color: #FFFFFF;
+  border-radius: 20px;
+  min-width: 0;
+}
+
+.v2-dark-grad {
+  background: linear-gradient(155deg, var(--v2-dark-top) 0%, var(--v2-dark-bot) 100%);
+  color: #FFFFFF;
+}
+
+.v2-dark-card {
+  background: linear-gradient(155deg, var(--v2-dark-top) 0%, var(--v2-dark-bot) 100%);
+  color: #FFFFFF;
+  border: 1px solid var(--v2-border-soft);
+  border-radius: 20px;
+  min-width: 0;
+}
+
+.v2-dark-btn {
+  background-color: #14171A;
+  color: #FFFFFF;
+}
+.dark .v2-dark-btn {
+  background-color: #F3F6FA;
+  color: #111315;
+}
+
+.v2-card-hover {
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+.v2-card-hover:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--v2-card-hover-shadow);
+}
+.dark .v2-card-hover:hover {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+/* Native Mobile Frosted Top & Bottom Bars */
+.v2-mobile-topbar {
+  background-color: var(--v2-bar-glass);
+  border-bottom: 1px solid var(--v2-divider);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.v2-mobile-bottombar {
+  background-color: var(--v2-bar-glass);
+  border-top: 1px solid var(--v2-divider);
+  box-shadow: var(--v2-bottombar-shadow);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.v2-mobile-fab {
+  bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 8px 24px rgba(15, 118, 110, 0.34);
+}
+
+/* Clean tabular numbers */
+.v2-num {
+  font-variant-numeric: tabular-nums;
+}

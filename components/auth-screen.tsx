@@ -1,97 +1,50 @@
 ﻿"use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Eye } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Check, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
 import { submitAuth } from "@/lib/auth-actions";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ThemeToggle } from "@/components/appearance";
+import "./auth-screen.css";
 
 const labels = {
-  login: { title: "Masuk ke Dashboard Admin", detail: "Gunakan akun yang diundang oleh Admin AJM.", submit: "Masuk" },
-  recover: { title: "Atur ulang kata sandi", detail: "Masukkan email yang terdaftar untuk menerima tautan pemulihan.", submit: "Kirim tautan pemulihan" },
-  update: { title: "Buat kata sandi baru", detail: "Gunakan minimal 8 karakter.", submit: "Simpan kata sandi" },
+  login: { title: "Masuk ke dashboard", detail: "Kelola PO, pantau pekerjaan, dan tindak lanjuti proyek AJM.", submit: "Masuk ke dashboard" },
+  recover: { title: "Pulihkan akses akun", detail: "Kami akan mengirim tautan untuk membuat kata sandi baru ke email yang terdaftar.", submit: "Kirim tautan pemulihan" },
+  update: { title: "Buat kata sandi baru", detail: "Gunakan kata sandi yang mudah Anda ingat dan sulit ditebak.", submit: "Simpan kata sandi" },
 };
 
-export function AuthScreen({ mode, next, issue }: { mode: keyof typeof labels; next?: string; issue?: string }) {
+export function AuthScreen({ mode, next, issue, email, invite = false }: {
+  mode: keyof typeof labels; next?: string; issue?: string; email?: string; invite?: boolean;
+}) {
   const [state, action, pending] = useActionState(submitAuth, { message: "" });
+  const [visible, setVisible] = useState(false);
+  const [password, setPassword] = useState("");
+  const [confirmation, setConfirmation] = useState("");
   const label = labels[mode];
-  return (
-    <main className="grid min-h-svh place-items-center bg-background px-4 py-12">
-      <div className="w-full max-w-[420px]">
-        <div className="mb-6 flex items-center gap-3 font-semibold">
-          <Link href="/" className="flex flex-1 items-center gap-2.5">
-            <span className="grid size-10 place-items-center rounded-lg bg-primary text-xs font-bold tracking-tight text-primary-foreground shadow-xs">
-              AJM
-            </span>
-            <span className="font-bold tracking-tight">AJM Monitoring</span>
-          </Link>
-          <ThemeToggle />
-        </div>
-        <Card className="card-surface gap-5 py-6">
-          <CardHeader>
-            <h1>{label.title}</h1>
-            <p className="mt-1 text-sm text-muted-foreground">{label.detail}</p>
-          </CardHeader>
-          <CardContent>
-            <form action={action} className="grid gap-4">
-              <input type="hidden" name="mode" value={mode} />
-              <input type="hidden" name="next" value={next ?? "/"} />
-              {mode !== "update" && (
-                <div className="grid gap-2">
-                  <Label htmlFor="email">Email</Label>
-                  <Input className="h-11 rounded-lg" id="email" name="email" type="email" autoComplete="email" required />
-                </div>
-              )}
-              {mode !== "recover" && (
-                <div className="grid gap-2">
-                  <Label htmlFor="password">{mode === "update" ? "Kata sandi baru" : "Kata sandi"}</Label>
-                  <Input
-                    className="h-11 rounded-lg"
-                    id="password"
-                    name="password"
-                    type="password"
-                    autoComplete={mode === "update" ? "new-password" : "current-password"}
-                    minLength={mode === "update" ? 8 : undefined}
-                    required
-                  />
-                </div>
-              )}
-              {(state.message || issue) && (
-                <p role="status" className={state.ok ? "text-sm text-paid" : "text-sm text-critical"}>
-                  {state.message || issue}
-                </p>
-              )}
-              <Button className="min-h-11 rounded-lg font-semibold" disabled={pending}>
-                {pending ? "Memproses…" : label.submit}
-              </Button>
-            </form>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-              <Link
-                className="inline-flex min-h-10 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
-                href={mode === "login" ? "/reset-password" : "/login"}
-              >
-                {mode === "login" ? "Lupa kata sandi?" : "Kembali ke halaman masuk"}
-              </Link>
-            </div>
-          </CardContent>
-        </Card>
-
-        <div className="mt-4 rounded-xl border bg-card/80 p-3.5 text-center">
-          <p className="text-xs text-muted-foreground">Ingin memantau progres proyek tanpa akun?</p>
-          <Link
-            href="/progress"
-            className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-running hover:underline"
-          >
-            <Eye aria-hidden="true" className="size-3.5" />
-            Buka Portal Progres Publik (/progress)
-            <ArrowRight aria-hidden="true" className="size-3.5" />
-          </Link>
-        </div>
-      </div>
-    </main>
-  );
+  const activating = mode === "update" && invite;
+  const matched = confirmation.length > 0 && confirmation === password;
+  const Icon = mode === "recover" ? Mail : mode === "update" ? ShieldCheck : LockKeyhole;
+  return <main className="auth-workspace" data-auth-theme="graphite-amber">
+    <div className="auth-frame">
+      <header className="auth-brandbar"><Link href="/" className="auth-brand"><span>AJM</span><div><strong>AJM Monitoring</strong><small>PO & Project Workspace</small></div></Link><ThemeToggle /></header>
+      <section className="auth-panel" aria-labelledby="auth-title">
+        <div className="auth-heading"><span className="auth-heading-icon"><Icon aria-hidden="true" className="size-5" /></span><h1 id="auth-title">{activating ? "Aktifkan akun Anda" : label.title}</h1><p>{activating ? "Undangan Anda sudah diverifikasi. Buat kata sandi untuk mulai menggunakan akun AJM." : label.detail}</p></div>
+        {email && mode === "update" && <div className="auth-verified-email"><Mail aria-hidden="true" className="size-4" /><span>{email}</span><Check aria-label="Email terverifikasi" className="size-4" /></div>}
+        <form action={action} className="auth-form">
+          <input type="hidden" name="mode" value={mode} /><input type="hidden" name="next" value={next ?? "/"} />
+          {mode !== "update" && <div className="auth-field"><Label htmlFor="email">Alamat email</Label><Input id="email" name="email" type="email" autoComplete="email" placeholder="nama@perusahaan.com" maxLength={254} required /></div>}
+          {mode !== "recover" && <div className="auth-field"><div className="auth-label-row"><Label htmlFor="password">{mode === "update" ? "Kata sandi baru" : "Kata sandi"}</Label>{mode === "login" && <Link href="/reset-password">Lupa kata sandi?</Link>}</div><div className="auth-password"><Input id="password" name="password" type={visible ? "text" : "password"} autoComplete={mode === "update" ? "new-password" : "current-password"} minLength={mode === "update" ? 8 : undefined} maxLength={256} required value={password} onChange={event => setPassword(event.target.value)} /><button type="button" aria-label={visible ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"} aria-pressed={visible} onClick={() => setVisible(value => !value)}>{visible ? <EyeOff aria-hidden="true" className="size-4" /> : <Eye aria-hidden="true" className="size-4" />}</button></div>{mode === "update" && <p className="auth-field-help">Minimal 8 karakter. Kombinasikan huruf dan angka.</p>}</div>}
+          {mode === "update" && <div className="auth-field"><Label htmlFor="passwordConfirm">Ulangi kata sandi baru</Label><Input id="passwordConfirm" name="passwordConfirm" type={visible ? "text" : "password"} autoComplete="new-password" minLength={8} maxLength={256} required value={confirmation} onChange={event => setConfirmation(event.target.value)} aria-invalid={confirmation.length > 0 && !matched} aria-describedby="password-match" /><p id="password-match" className={"auth-field-help" + (matched ? " auth-match" : "")} aria-live="polite">{confirmation ? matched ? "Kedua kata sandi sudah sama." : "Kedua kata sandi belum sama." : "Ketik kembali kata sandi untuk memastikan tidak ada salah ketik."}</p></div>}
+          {(state.message || issue) && <p role={state.ok ? "status" : "alert"} className={"auth-message" + (state.ok ? " auth-message-success" : "")}>{state.message || issue}</p>}
+          <Button className="auth-submit" disabled={pending || (mode === "update" && confirmation.length > 0 && !matched)}>{pending ? "Memproses…" : activating ? "Aktifkan dan masuk" : label.submit}{!pending && <ArrowRight aria-hidden="true" className="size-4" />}</Button>
+        </form>
+        {mode !== "login" && <Link className="auth-back" href="/login">Kembali ke halaman masuk</Link>}
+        <div className="auth-panel-note"><ShieldCheck aria-hidden="true" className="size-4" /><span>{mode === "update" ? "Kata sandi dibuat oleh Anda dan tidak dikirim melalui email." : "Akses diberikan melalui undangan Admin AJM."}</span></div>
+      </section>
+      <footer className="auth-footer"><span>Hanya ingin memantau pekerjaan?</span><Link href="/progress">Buka portal progres<ArrowRight aria-hidden="true" className="size-3.5" /></Link></footer>
+    </div>
+  </main>;
 }

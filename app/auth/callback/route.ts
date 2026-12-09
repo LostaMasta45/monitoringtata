@@ -19,11 +19,13 @@ export async function GET(request: NextRequest) {
         ? await db.auth.exchangeCodeForSession(code)
         : undefined;
 
-  let path = "/login?error=1";
+  const passwordFlow = flow === "recovery" || flow === "invite" || type === "invite" || type === "recovery";
+  let path = passwordFlow ? "/reset-password?error=expired&flow=" + (flow === "invite" || type === "invite" ? "invite" : "recovery") : "/login?error=1";
   let setDashboardIntro = false;
   if (response && !response.error) {
     if (flow === "recovery" || flow === "invite" || type === "invite" || type === "recovery") {
-      path = "/reset-password?mode=update";
+      const query = new URLSearchParams({ mode: "update", flow: flow === "invite" || type === "invite" ? "invite" : "recovery", next: safeNext(input.get("next")) });
+      path = "/reset-password?" + query;
     } else {
       path = safeNext(input.get("next"));
       if (path === "/") {

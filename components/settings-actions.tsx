@@ -166,6 +166,7 @@ export function SettingsActions({ slug, members, user }: { slug: string; members
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [change, setChange] = useState<{ member: WorkspaceMember; desired: Role | null }>();
+  const [invitationNotice, setInvitationNotice] = useState("");
 
   async function manage() {
     if (!change) return;
@@ -193,10 +194,11 @@ export function SettingsActions({ slug, members, user }: { slug: string; members
         <CardHeader className="border-b bg-muted/30 px-5 py-3.5">
           <CardTitle className="flex items-center gap-2 text-sm">
             <UserPlus aria-hidden="true" className="size-4 text-primary" />
-            Undang Anggota
+            Undang anggota melalui email
           </CardTitle>
         </CardHeader>
         <CardContent className="grid gap-3 p-5">
+          <p className="text-xs leading-5 text-muted-foreground">Masukkan email dan pilih peran. Penerima membuka tautan undangan, membuat kata sandi sendiri, lalu masuk sesuai akses yang diberikan.</p>
           <form
             className="grid min-w-0 items-end gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(7rem,auto)_auto]"
             onSubmit={async (e) => {
@@ -205,13 +207,18 @@ export function SettingsActions({ slug, members, user }: { slug: string; members
               const data = new FormData(form);
               setPending(true);
               setError("");
+              setInvitationNotice("");
               try {
                 const result = await inviteMember(slug, Object.fromEntries(data));
                 if (!result.ok) {
                   setError(result.error.message);
                   return;
                 }
-                toast.success("Undangan tersimpan");
+                const notice = result.data.status === "added"
+                  ? "Akses ditambahkan untuk " + result.data.email + ". Akun tersebut memakai kata sandi yang sudah dimiliki."
+                  : "Undangan " + (result.data.status === "resent" ? "dikirim ulang" : "dikirim") + " ke " + result.data.email + ". Periksa kotak masuk atau folder spam.";
+                setInvitationNotice(notice);
+                toast.success(result.data.status === "added" ? "Akses anggota ditambahkan" : "Email undangan dikirim");
                 form.reset();
                 router.refresh();
               } catch {
@@ -233,9 +240,10 @@ export function SettingsActions({ slug, members, user }: { slug: string; members
               </select>
             </label>
             <Button className="h-10 rounded-lg" disabled={pending || !online}>
-              {pending && !change ? "Memproses…" : "Undang"}
+              {pending && !change ? "Mengirim…" : "Kirim undangan"}
             </Button>
           </form>
+          {invitationNotice && <p role="status" className="rounded-lg border border-paid/20 bg-paid-surface px-3 py-2.5 text-xs leading-5 text-paid">{invitationNotice}</p>}
           {error && !change && (
             <p role="alert" className="text-xs text-critical">
               {error}

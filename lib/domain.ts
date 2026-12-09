@@ -113,5 +113,5 @@ export type ProjectInput = z.infer<typeof projectInput>;
 export type StageInput = z.infer<typeof stageInput>;
 
 export function safeNext(value: unknown, fallback = "/") {
-  return typeof value === "string" && /^\/w\/[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9-]+)*(?:\?[^\\\s]*)?$/.test(value) ? value : fallback;
+  return typeof value === "string" && /^\/(?:w|cobaadmin2?)\/[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9-]+)*(?:\?[^\\\s]*)?$/.test(value) ? value : fallback;
 }

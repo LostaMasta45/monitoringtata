@@ -17,6 +17,9 @@ export async function submitAuth(_state: AuthState, form: FormData): Promise<Aut
   if (!mode.success || (mode.data !== "update" && !address.success) || (mode.data !== "recover" && !password.success)) {
     return { message: "Periksa email dan kata sandi. Kata sandi baru minimal 8 karakter." };
   }
+  if (mode.data === "update" && form.get("passwordConfirm") !== password.data) {
+    return { message: "Konfirmasi kata sandi belum sama. Periksa kembali kedua kolom." };
+  }
   const db = await createClient();
   try {
     const request = await headers();
@@ -25,12 +28,18 @@ export async function submitAuth(_state: AuthState, form: FormData): Promise<Aut
       return { message: "Terlalu banyak permintaan. Coba lagi nanti." };
     }
     if (mode.data === "recover") {
-      await db.auth.resetPasswordForEmail(address.data!, { redirectTo: appOrigin() + "/auth/callback?flow=recovery" });
+      const callback = new URL("/auth/callback", appOrigin());
+      callback.searchParams.set("flow", "recovery");
+      callback.searchParams.set("next", safeNext(form.get("next")));
+      const { error } = await db.auth.resetPasswordForEmail(address.data!, { redirectTo: callback.toString() });
+      if (error) return { message: "Email pemulihan belum dapat dikirim. Coba lagi nanti atau hubungi Admin." };
       return { ok: true, message: "Jika akun terdaftar, kami akan mengirim tautan untuk mengatur ulang kata sandi." };
     }
     if (mode.data === "update") {
+      const verified = await db.auth.getUser();
+      if (verified.error || !verified.data.user) return { message: "Sesi aktivasi sudah berakhir. Buka kembali tautan email atau minta Admin mengirim ulang undangan." };
       const { error } = await db.auth.updateUser({ password: password.data! });
-      if (error) return { message: "Tautan tidak berlaku atau kata sandi tidak dapat disimpan." };
+      if (error) return { message: error.code === "same_password" ? "Gunakan kata sandi yang berbeda dari sebelumnya." : error.code === "weak_password" ? "Kata sandi belum memenuhi ketentuan keamanan. Gunakan minimal 8 karakter dengan kombinasi huruf dan angka." : "Kata sandi belum dapat disimpan. Coba lagi atau minta tautan baru." };
     } else {
       const { error } = await db.auth.signInWithPassword({ email: address.data!, password: password.data! });
       if (error) return { message: "Email atau kata sandi tidak sesuai." };

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
+import { useAdminPreviewPath } from "@/components/admin-preview-context";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -45,7 +46,8 @@ export function POForm({slug,plants,project,back,query}: {slug:string;plants:Pla
   const index=stages.indexOf(status);
   const dirty=(!saved && isDirty) || Object.keys(files).length>0;
   const busy=pending || !online;
-  const detail=(value:string)=>"/w/"+slug+"/projects/"+value+query;
+  const previewPath=useAdminPreviewPath();
+  const detail=(value:string)=>previewPath("/w/"+slug+"/projects/"+value+query);
 
   useEffect(()=>{
     const guard=(e:BeforeUnloadEvent)=>{if(dirty&&!committedNavigation.current){e.preventDefault();}};
