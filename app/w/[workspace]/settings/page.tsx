@@ -1,16 +1,16 @@
-﻿import { WorkspaceLink as Link } from "@/components/workspace-link";
-import { Archive, Factory, Globe, Link2, Settings as SettingsIcon, ShieldCheck, Users } from "lucide-react";
+import Link from "next/link";
+import { Archive, ArrowUpRight, Factory, Globe, Link2, ShieldCheck, Users } from "lucide-react";
 import { z } from "zod";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Meter, TonedCard, formatShare, ratioOf } from "@/components/metric-display";
-import { PublicViewerSettingsCard, SettingsActions, ShareWorkspace } from "@/components/settings-actions";
 import { pageMember } from "@/lib/access";
-import { getPlants } from "@/lib/project-queries";
-import { role, urlFilters, uuid, type Search } from "@/lib/domain";
+import { readFilters, role, urlFilters, uuid, type Search } from "@/lib/domain";
+import { getDashboard, getPlants, getProfile } from "@/lib/project-queries";
+import { SettingsActions, ShareWorkspace } from "@/components/settings-actions";
+import { V2ThemeSettingsCard } from "@/components/cobaadmin2/theme-settings-card";
+import { fullRupiah, initialsOf } from "@/components/cobaadmin2/format";
 
-export default async function Settings({
+export const metadata = { title: "Pengaturan Workspace" };
+
+export default async function CobaAdmin2Settings({
   params,
   searchParams,
 }: {
@@ -18,162 +18,264 @@ export default async function Settings({
   searchParams: Promise<Search>;
 }) {
   const [{ workspace }, raw] = await Promise.all([params, searchParams]);
-  const path = "/w/" + workspace;
-  const member = await pageMember(workspace, path + "/settings", true);
-  const [result, plants] = await Promise.all([
+  const base = `/w/${workspace}`;
+  const member = await pageMember(workspace, `${base}/settings`, true);
+
+  const [result, plants, profile, dashboard] = await Promise.all([
     member.db.rpc("list_members", { target: member.workspace.id }),
     getPlants(member),
+    getProfile(member),
+    getDashboard(member, readFilters({ year: "all" })),
   ]);
+
   if (result.error) throw new Error("Daftar anggota tidak dapat dimuat.");
-  const members = z.array(z.object({ user_id: uuid, email: z.string(), role, created_at: z.string() })).parse(result.data);
+  const members = z
+    .array(z.object({ user_id: uuid, email: z.string(), role, created_at: z.string() }))
+    .parse(result.data);
+
   const admins = members.filter((item) => item.role === "admin").length;
   const viewers = members.length - admins;
   const activePlants = plants.filter((p) => p.active).length;
 
+  const displayName =
+    profile?.display_name?.trim() ||
+    (member.user.email ? member.user.email.split("@")[0] : "Admin Workspace");
+  const email = member.user.email ?? "";
+  const initials = initialsOf(displayName);
+
+  const plantStatsById = new Map(dashboard.plants.map((pl) => [pl.id, pl]));
+  const plantStatsByName = new Map(dashboard.plants.map((pl) => [pl.name.toLowerCase(), pl]));
+
   return (
-    <>
-      <Card className="card-surface flex flex-row flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-6">
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl border bg-secondary text-foreground">
-            <SettingsIcon aria-hidden="true" className="size-5" />
-          </span>
-          <div className="min-w-0">
-            <h1 className="text-xl leading-tight font-semibold tracking-tight sm:text-2xl">Pengaturan</h1>
-            <Badge variant="secondary" className="mt-1 font-normal text-muted-foreground">
-              {member.workspace.name}
-            </Badge>
-          </div>
+    <div className="space-y-5">
+      {/* Header Row */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <h1
+            className="text-[25px] leading-tight font-semibold tracking-[-0.03em] sm:text-[28px]"
+            style={{ color: "var(--v2-ink)" }}
+          >
+            Pengaturan Workspace
+          </h1>
+          <p className="mt-1 text-[13px] leading-relaxed" style={{ color: "var(--v2-ink3)" }}>
+            {member.workspace.name} · Kelola profil admin, tema tampilan, master plant, dan akses tim.
+          </p>
         </div>
-        <Badge
-          variant="secondary"
-          className={
-            member.workspace.public_viewer_enabled
-              ? "bg-paid-surface text-paid"
-              : "bg-muted text-muted-foreground"
-          }
+
+        <Link
+          href={`${base}/portal`}
+          className="v2-pill inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap px-4 text-xs font-semibold transition-opacity hover:opacity-85"
+          style={{
+            color: member.workspace.public_viewer_enabled
+              ? "var(--v2-accent-soft-txt)"
+              : "var(--v2-ink2)",
+          }}
         >
+          <Globe className="size-3.5" />
           Portal Publik: {member.workspace.public_viewer_enabled ? "Aktif" : "Nonaktif"}
-        </Badge>
-      </Card>
+          <ArrowUpRight className="size-3.5" />
+        </Link>
+      </div>
 
-      <section aria-label="Ringkasan sistem workspace" className="grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <TonedCard tone="brand" className="gap-2.5 p-4">
-          <div className="flex items-center justify-between gap-2 text-xs font-medium text-muted-foreground">
-            <span>Admin</span>
-            <ShieldCheck aria-hidden="true" className="size-4 text-primary" />
-          </div>
-          <p className="numeric text-2xl leading-none font-bold">{admins}</p>
-          <Meter tone="brand" value={ratioOf(admins, members.length)} label="Porsi Admin" />
-        </TonedCard>
+      {/* Shared 12-Column Grid (5 + 7) */}
+      <div className="grid min-w-0 gap-5 xl:grid-cols-12">
+        {/* Left Column: Profile + Theme Switcher */}
+        <div className="flex min-w-0 flex-col gap-5 xl:col-span-5">
+          {/* Profil & Akun Admin */}
+          <section className="v2-card p-5 sm:p-6">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-[16px] font-semibold tracking-[-0.02em]" style={{ color: "var(--v2-ink)" }}>
+                Profil &amp; Akun Admin
+              </h2>
+              <span
+                className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold"
+                style={{
+                  backgroundColor: "var(--v2-accent-soft)",
+                  color: "var(--v2-accent-soft-txt)",
+                }}
+              >
+                <ShieldCheck className="size-3" />
+                Admin
+              </span>
+            </div>
 
-        <TonedCard tone="berjalan" className="gap-2.5 p-4">
-          <div className="flex items-center justify-between gap-2 text-xs font-medium text-muted-foreground">
-            <span>Viewer Akun</span>
-            <Users aria-hidden="true" className="size-4 text-running" />
-          </div>
-          <p className="numeric text-2xl leading-none font-bold">{viewers}</p>
-          <Meter tone="berjalan" value={ratioOf(viewers, members.length)} label="Porsi Viewer" />
-        </TonedCard>
+            <div className="v2-tile mt-4 flex items-center gap-3.5 p-4">
+              <span
+                className="grid size-12 shrink-0 place-items-center rounded-full text-sm font-bold text-white"
+                style={{ backgroundColor: "var(--v2-accent)" }}
+              >
+                {initials}
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-[15px] font-semibold" style={{ color: "var(--v2-ink)" }}>
+                  {displayName}
+                </p>
+                <p className="truncate text-xs" style={{ color: "var(--v2-ink3)" }}>
+                  {email}
+                </p>
+                <p className="mt-1 text-[11px] font-medium" style={{ color: "var(--v2-ink3)" }}>
+                  Workspace · <span style={{ color: "var(--v2-ink2)" }}>{member.workspace.name}</span> ({workspace})
+                </p>
+              </div>
+            </div>
 
-        <TonedCard tone="terbayar" className="gap-2.5 p-4">
-          <div className="flex items-center justify-between gap-2 text-xs font-medium text-muted-foreground">
-            <span>Plant Aktif</span>
-            <Factory aria-hidden="true" className="size-4 text-paid" />
-          </div>
-          <div className="flex items-baseline justify-between gap-2">
-            <p className="numeric text-2xl leading-none font-bold">
-              {activePlants}
-              <span className="text-xs font-normal text-muted-foreground"> / {plants.length}</span>
-            </p>
-            <Badge variant="secondary" className="numeric bg-paid-surface text-paid">
-              {formatShare(ratioOf(activePlants, plants.length))}
-            </Badge>
-          </div>
-          <Meter tone="terbayar" value={ratioOf(activePlants, plants.length)} label="Rasio plant aktif" />
-        </TonedCard>
+            {/* 3 Mini Metric Tiles */}
+            <div className="mt-3.5 grid grid-cols-3 gap-2.5">
+              <div className="v2-tile p-3">
+                <span className="flex items-center gap-1 text-[11px]" style={{ color: "var(--v2-ink3)" }}>
+                  <ShieldCheck className="size-3" />
+                  Admin
+                </span>
+                <p className="v2-num mt-1.5 text-[20px] leading-none font-bold" style={{ color: "var(--v2-ink)" }}>
+                  {admins}
+                </p>
+              </div>
+              <div className="v2-tile p-3">
+                <span className="flex items-center gap-1 text-[11px]" style={{ color: "var(--v2-ink3)" }}>
+                  <Users className="size-3" />
+                  Viewer
+                </span>
+                <p className="v2-num mt-1.5 text-[20px] leading-none font-bold" style={{ color: "var(--v2-ink)" }}>
+                  {viewers}
+                </p>
+              </div>
+              <div className="v2-tile p-3">
+                <span className="flex items-center gap-1 text-[11px]" style={{ color: "var(--v2-ink3)" }}>
+                  <Factory className="size-3" />
+                  Plant
+                </span>
+                <p className="v2-num mt-1.5 text-[20px] leading-none font-bold" style={{ color: "var(--v2-ink)" }}>
+                  {activePlants}
+                  <span className="text-xs font-normal" style={{ color: "var(--v2-ink3)" }}>
+                    /{plants.length}
+                  </span>
+                </p>
+              </div>
+            </div>
+          </section>
 
-        <TonedCard tone={member.workspace.public_viewer_enabled ? "invoicing" : "bap"} className="gap-2.5 p-4">
-          <div className="flex items-center justify-between gap-2 text-xs font-medium text-muted-foreground">
-            <span>Portal Publik</span>
-            <Globe aria-hidden="true" className="size-4 text-invoicing" />
-          </div>
-          <p className="text-xl leading-none font-bold">{member.workspace.public_viewer_enabled ? "Aktif" : "Nonaktif"}</p>
-          <Meter
-            tone={member.workspace.public_viewer_enabled ? "invoicing" : "bap"}
-            value={member.workspace.public_viewer_enabled ? 100 : 0}
-            label="Status portal publik"
-          />
-        </TonedCard>
-      </section>
+          {/* Tampilan & Tema Warna */}
+          <V2ThemeSettingsCard />
 
-      <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
-        <div className="grid min-w-0 content-start gap-4">
-          <PublicViewerSettingsCard
-            slug={workspace}
-            initial={{
-              public_viewer_enabled: member.workspace.public_viewer_enabled,
-              public_show_finance: member.workspace.public_show_finance,
-              public_show_documents: member.workspace.public_show_documents,
-            }}
-            ready={member.workspace.public_settings_ready}
-          />
-          <SettingsActions slug={workspace} members={members} user={member.user.id} />
+          {/* Arsip PO & Tautan Internal */}
+          <section className="v2-card space-y-4 p-5 sm:p-6">
+            <div>
+              <h2 className="flex items-center gap-2 text-[16px] font-semibold tracking-[-0.02em]" style={{ color: "var(--v2-ink)" }}>
+                <Link2 className="size-4" style={{ color: "var(--v2-accent)" }} />
+                Tautan Internal &amp; Arsip PO
+              </h2>
+              <p className="mt-0.5 text-xs" style={{ color: "var(--v2-ink3)" }}>
+                Bagikan tautan workspace untuk anggota akun atau buka arsip PO yang telah dihapus.
+              </p>
+            </div>
+
+            <div className="v2-tile p-4">
+              <ShareWorkspace slug={workspace} />
+            </div>
+
+            <div className="v2-tile flex flex-wrap items-center justify-between gap-3 p-4">
+              <div className="flex items-center gap-2.5">
+                <Archive className="size-4" style={{ color: "var(--v2-warn)" }} />
+                <div>
+                  <p className="text-[13px] font-semibold" style={{ color: "var(--v2-ink)" }}>
+                    Arsip Purchase Order
+                  </p>
+                  <p className="text-[11.5px]" style={{ color: "var(--v2-ink3)" }}>
+                    Lihat atau pulihkan PO yang dipindahkan ke arsip.
+                  </p>
+                </div>
+              </div>
+              <Link
+                href={`${base}/projects${urlFilters(raw, { year: "all", plant: null, archived: "1", view: null })}`}
+                className="v2-dark-btn inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-xs font-semibold"
+              >
+                Buka Arsip PO
+              </Link>
+            </div>
+          </section>
         </div>
 
-        <div className="grid min-w-0 content-start gap-4">
-          <Card className="card-surface gap-0 overflow-hidden p-0">
-            <CardHeader className="border-b bg-muted/30 px-5 py-3.5">
-              <CardTitle className="flex items-center gap-2 text-sm">
-                <Link2 aria-hidden="true" className="size-4 text-running" />
-                Tautan Internal
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="px-5 py-4">
-              <ShareWorkspace slug={workspace} />
-            </CardContent>
-          </Card>
+        {/* Right Column: Master Plant + Akses Anggota */}
+        <div className="flex min-w-0 flex-col gap-5 xl:col-span-7">
+          {/* Master Plant & Beban PO */}
+          <section className="v2-card p-5 sm:p-6">
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <div>
+                <h2 className="text-[16px] font-semibold tracking-[-0.02em]" style={{ color: "var(--v2-ink)" }}>
+                  Master Plant &amp; Beban PO
+                </h2>
+                <p className="mt-0.5 text-xs" style={{ color: "var(--v2-ink3)" }}>
+                  Daftar seluruh lokasi plant beserta beban PO aktif dan nilai kontrak berjalan.
+                </p>
+              </div>
+              <span
+                className="v2-num shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-semibold"
+                style={{ backgroundColor: "var(--v2-tile)", color: "var(--v2-ink2)" }}
+              >
+                {activePlants} Aktif
+              </span>
+            </div>
 
-          <Card className="card-surface gap-0 overflow-hidden p-0">
-            <CardHeader className="border-b bg-muted/30 px-5 py-3.5">
-              <CardTitle className="flex items-center gap-2 text-sm">
-                <Factory aria-hidden="true" className="size-4 text-paid" />
-                Plant Master
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="px-5 py-1">
-              <ul className="divide-y">
-                {plants.map((plant) => (
-                  <li className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm" key={plant.id}>
-                    <span className="font-medium">{plant.name}</span>
-                    <Badge
-                      variant="secondary"
-                      className={plant.active ? "bg-paid-surface text-paid" : "bg-muted text-muted-foreground"}
-                    >
-                      {plant.active ? "Aktif" : "Nonaktif"}
-                    </Badge>
-                  </li>
-                ))}
-              </ul>
-            </CardContent>
-          </Card>
+            <div
+              className="grid grid-cols-[minmax(0,1.4fr)_88px_124px_84px] items-center gap-4 rounded-[12px] px-3.5 py-2.5 text-[11.5px] font-medium whitespace-nowrap"
+              style={{ backgroundColor: "var(--v2-tile)", color: "var(--v2-ink3)" }}
+            >
+              <span>Nama Plant</span>
+              <span className="text-right">PO Aktif</span>
+              <span className="text-right">Nilai Kontrak</span>
+              <span className="text-right">Status</span>
+            </div>
 
-          <Card className="card-surface gap-0 overflow-hidden p-0">
-            <CardHeader className="border-b bg-muted/30 px-5 py-3.5">
-              <CardTitle className="flex items-center gap-2 text-sm">
-                <Archive aria-hidden="true" className="size-4 text-bap" />
-                Arsip PO
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="px-5 py-4">
-              <Button variant="outline" size="sm" className="h-9 rounded-lg" asChild>
-                <Link href={path + "/projects" + urlFilters(raw, { year: "all", plant: null, archived: "1", view: null })}>
-                  Buka Arsip PO
-                </Link>
-              </Button>
-            </CardContent>
-          </Card>
+            <div className="mt-1.5 divide-y" style={{ borderColor: "var(--v2-divider)" }}>
+              {plants.map((plant) => {
+                const stat =
+                  plantStatsById.get(plant.id) ?? plantStatsByName.get(plant.name.toLowerCase());
+                return (
+                  <div
+                    key={plant.id}
+                    className="grid grid-cols-[minmax(0,1.4fr)_88px_124px_84px] items-center gap-4 px-3.5 py-3 text-sm"
+                  >
+                    <span className="truncate text-[13px] font-semibold" style={{ color: "var(--v2-ink)" }}>
+                      {plant.name}
+                    </span>
+                    <span className="v2-num text-right text-xs font-medium whitespace-nowrap" style={{ color: "var(--v2-ink2)" }}>
+                      {stat?.count ?? 0} PO
+                    </span>
+                    <span className="v2-money v2-num text-right text-xs font-semibold" style={{ color: "var(--v2-ink)" }}>
+                      {stat ? fullRupiah(stat.value) : "Rp 0"}
+                    </span>
+                    <div className="flex justify-end">
+                      <span
+                        className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                        style={
+                          plant.active
+                            ? { backgroundColor: "var(--v2-success-bg)", color: "var(--v2-success-txt)" }
+                            : { backgroundColor: "var(--v2-tile)", color: "var(--v2-ink3)" }
+                        }
+                      >
+                        {plant.active ? "Aktif" : "Nonaktif"}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Akses Anggota & Keamanan */}
+          <section className="v2-card p-5 sm:p-6">
+            <div className="mb-4">
+              <h2 className="text-[16px] font-semibold tracking-[-0.02em]" style={{ color: "var(--v2-ink)" }}>
+                Akses Anggota &amp; Keamanan
+              </h2>
+              <p className="mt-0.5 text-xs" style={{ color: "var(--v2-ink3)" }}>
+                Undang anggota baru, kelola peran Admin atau Viewer, dan atur akses workspace.
+              </p>
+            </div>
+            <SettingsActions slug={workspace} members={members} user={member.user.id} />
+          </section>
         </div>
       </div>
-    </>
+    </div>
   );
 }

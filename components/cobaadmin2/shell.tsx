@@ -36,6 +36,7 @@ import { logout } from "@/lib/auth-actions";
 import type { NavSummary } from "@/lib/project-queries";
 import { initialsOf } from "./format";
 import { cn } from "@/lib/utils";
+import { useAdminPreviewPath } from "@/components/admin-preview-context";
 
 const DashboardPostLoginIntro = dynamic(
   () => import("@/components/page-intro-loaders").then((m) => m.DashboardPostLoginIntro),
@@ -148,11 +149,21 @@ export function V2Shell({
   const [searchQuery, setSearchQuery] = useState("");
   const [mounted, setMounted] = useState(false);
 
-  const base = `/cobaadmin2/${slug}`;
-  const visibleItems = admin ? NAV_ITEMS : NAV_ITEMS.filter((i) => i.key === "portal");
+  const route = useAdminPreviewPath();
+  const base = route(`/w/${slug}`);
+  const isPrimary = base.startsWith("/w/");
+  const viewerItems = NAV_ITEMS.filter(i => i.key === "portal").map(item => isPrimary ? {
+    ...item,
+    label: "Progres",
+    mobileLabel: "Progres",
+    title: "Portal Viewer",
+    href: (b: string) => `${b}/viewer`,
+    match: (p: string, b: string) => p.startsWith(`${b}/viewer`),
+  } : item);
+  const visibleItems = admin ? NAV_ITEMS : viewerItems;
   const mobileBarItems = admin
     ? NAV_ITEMS.filter((i) => i.inMobileBar)
-    : NAV_ITEMS.filter((i) => i.key === "portal");
+    : viewerItems;
   const activeItem = visibleItems.find((item) => item.match(pathname, base)) ?? visibleItems[0];
   const initials = initialsOf(displayName);
   const alarmCount = navSummary?.alarmCount ?? 0;
@@ -321,12 +332,12 @@ export function V2Shell({
                       Buka /progress
                     </Link>
                   </DropdownMenuItem>
-                  <DropdownMenuItem asChild className="min-h-10 rounded-xl">
+                  {!isPrimary && <DropdownMenuItem asChild className="min-h-10 rounded-xl">
                     <Link href={`/w/${slug}/overview`}>
                       <Info className="size-4" />
-                      Admin Klasik
+                      Dashboard Utama
                     </Link>
-                  </DropdownMenuItem>
+                  </DropdownMenuItem>}
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
                     className="min-h-10 rounded-xl text-destructive focus:text-destructive"
@@ -441,17 +452,17 @@ export function V2Shell({
                       {name}
                     </p>
                     <p className="mt-0.5 text-[11px]" style={{ color: "var(--v2-ink3)" }}>
-                      V2 Calm Teal · Preview Workspace
+                      {isPrimary ? "Ruang kerja proyek & PO" : "Preview dashboard"}
                     </p>
                     <div className="mt-2.5 flex items-center justify-between gap-2">
                       <SyncStatus />
-                      <Link
+                      {!isPrimary && <Link
                         href={`/w/${slug}/overview`}
                         className="shrink-0 whitespace-nowrap text-[11px] font-semibold hover:underline"
                         style={{ color: "var(--v2-accent)" }}
                       >
-                        Admin klasik ↗
-                      </Link>
+                        Dashboard utama ↗
+                      </Link>}
                     </div>
                   </DropdownMenuContent>
                 </DropdownMenu>

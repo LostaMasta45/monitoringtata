@@ -132,7 +132,7 @@ export function V2ThemeSettingsCard() {
       </div>
 
       <p className="mt-4 text-[11px]" style={{ color: "var(--v2-ink3)" }}>
-        Semua halaman admin di /cobaadmin2 otomatis mengikuti palet terpilih.
+        Semua halaman ruang kerja otomatis mengikuti palet terpilih.
       </p>
     </section>
   );

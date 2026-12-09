@@ -1,10 +1,10 @@
-﻿import { WorkspaceShell } from "@/components/workspace-shell";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { AccessError, member } from "@/lib/access";
 import { getAdminNavSummary, getProfile } from "@/lib/project-queries";
-import { redirect } from "next/navigation";
-import { cookies } from "next/headers";
+import { V2Shell } from "@/components/cobaadmin2/shell";
 
-export default async function Layout({
+export default async function AdminWorkspaceLayout({
   children,
   params,
 }: {
@@ -16,7 +16,6 @@ export default async function Layout({
   try {
     m = await member(workspace, false);
   } catch (error) {
-    // The page handles the login redirect so the complete deep link survives.
     if (error instanceof AccessError && error.code === "UNAUTHENTICATED") return children;
     if (error instanceof AccessError && error.code === "FORBIDDEN") redirect("/access-denied");
     throw error;
@@ -24,17 +23,18 @@ export default async function Layout({
 
   const [cookieStore, navSummary, profileRes] = await Promise.all([
     cookies(),
-    m.admin ? getAdminNavSummary(m) : Promise.resolve({ alarmCount: 0, criticalCount: 0, runningCount: 0, totalCount: 0 }),
+    m.admin
+      ? getAdminNavSummary(m)
+      : Promise.resolve({ alarmCount: 0, criticalCount: 0, runningCount: 0, totalCount: 0 }),
     getProfile(m),
   ]);
 
-  const cookie = m.admin ? cookieStore.get("ajm_sidebar_mode")?.value : undefined;
-  const initialSidebarMode = cookie === "hidden" || cookie === "compact" ? cookie : "expanded";
   const showPostLoginIntro = m.admin && cookieStore.get("ajm_dashboard_intro")?.value === "1";
-  const displayName = profileRes?.display_name?.trim() || (m.user.email ? m.user.email.split("@")[0] : "Admin AJM");
+  const displayName =
+    profileRes?.display_name?.trim() || (m.user.email ? m.user.email.split("@")[0] : "Admin AJM");
 
   return (
-    <WorkspaceShell
+    <V2Shell
       slug={workspace}
       id={m.workspace.id}
       name={m.workspace.name}
@@ -42,11 +42,10 @@ export default async function Layout({
       displayName={displayName}
       admin={m.admin}
       revision={m.workspace.revision}
-      initialSidebarMode={initialSidebarMode}
       showPostLoginIntro={showPostLoginIntro}
       navSummary={navSummary}
     >
       {children}
-    </WorkspaceShell>
+    </V2Shell>
   );
 }
