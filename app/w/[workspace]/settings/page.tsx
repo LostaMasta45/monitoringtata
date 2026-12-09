@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { WorkspaceLink as Link } from "@/components/workspace-link";
 import { Archive, ArrowUpRight, Factory, Globe, Link2, ShieldCheck, Users } from "lucide-react";
 import { z } from "zod";
 import { pageMember } from "@/lib/access";

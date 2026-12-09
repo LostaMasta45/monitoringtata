@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import Link from "next/link";
+import { WorkspaceLink as Link } from "@/components/workspace-link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
@@ -36,7 +36,8 @@ import { logout } from "@/lib/auth-actions";
 import type { NavSummary } from "@/lib/project-queries";
 import { initialsOf } from "./format";
 import { cn } from "@/lib/utils";
-import { useAdminPreviewPath } from "@/components/admin-preview-context";
+import { useAdminPreviewPath, useAdminRoutePrefix } from "@/components/admin-preview-context";
+import { primaryAdminPath, workspaceAdminPath } from "@/lib/admin-paths";
 
 const DashboardPostLoginIntro = dynamic(
   () => import("@/components/page-intro-loaders").then((m) => m.DashboardPostLoginIntro),
@@ -142,7 +143,8 @@ export function V2Shell({
   navSummary,
   children,
 }: V2ShellProps) {
-  const pathname = usePathname();
+  const currentPathname = usePathname();
+  const pathname = workspaceAdminPath(currentPathname);
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
   const [searchOpen, setSearchOpen] = useState(false);
@@ -150,7 +152,8 @@ export function V2Shell({
   const [mounted, setMounted] = useState(false);
 
   const route = useAdminPreviewPath();
-  const base = route(`/w/${slug}`);
+  const prefix = useAdminRoutePrefix();
+  const base = `${prefix}/${slug}`;
   const isPrimary = base.startsWith("/w/");
   const viewerItems = NAV_ITEMS.filter(i => i.key === "portal").map(item => isPrimary ? {
     ...item,
@@ -197,8 +200,8 @@ export function V2Shell({
     if (conn?.saveData || /(^|-)2g$/.test(conn?.effectiveType ?? "")) return;
 
     const routes = (admin ? NAV_ITEMS : NAV_ITEMS.filter((i) => i.key === "portal"))
-      .map((item) => item.href(base))
-      .filter((href) => href !== pathname);
+      .map((item) => prefix === "/w" ? primaryAdminPath(item.href(base)) : item.href(base))
+      .filter((href) => href !== currentPathname);
 
     const warm = () => {
       routes.forEach((href) => {
@@ -220,7 +223,7 @@ export function V2Shell({
 
     const timer = window.setTimeout(warm, 200);
     return () => window.clearTimeout(timer);
-  }, [admin, base, pathname, router]);
+  }, [admin, base, currentPathname, prefix, router]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -238,7 +241,7 @@ export function V2Shell({
     const q = searchQuery.trim();
     setSearchOpen(false);
     setSearchQuery("");
-    router.push(q ? `${base}/projects?q=${encodeURIComponent(q)}&year=all` : `${base}/projects`);
+    router.push(route(q ? `${base}/projects?q=${encodeURIComponent(q)}&year=all` : `${base}/projects`));
   }
 
   const isDark = mounted && resolvedTheme === "dark";

@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import { WorkspaceLink as Link } from "@/components/workspace-link";
 import { useRouter } from "next/navigation";
+import { useAdminPreviewPath } from "@/components/admin-preview-context";
 import { useState } from "react";
 import { Check, ChevronDown, ChevronRight, Download, MoreHorizontal, Search } from "lucide-react";
 import {
@@ -34,6 +35,7 @@ export function V2ProjectsTable({
   admin: boolean;
 }) {
   const router = useRouter();
+  const route = useAdminPreviewPath();
   const [searchInput, setSearchInput] = useState(filters.q);
   const [selectedIds, setSelectedIds] = useState<string[]>(list.rows[2]?.id ? [list.rows[2].id] : []);
 
@@ -56,7 +58,7 @@ export function V2ProjectsTable({
   ];
 
   function go(patch: Record<string, string | null>) {
-    router.push(`${base}/projects${urlFilters(raw, { ...patch, page: null })}`);
+    router.push(route(`${base}/projects${urlFilters(raw, { ...patch, page: null })}`));
   }
 
   function submitSearch(e: React.FormEvent) {

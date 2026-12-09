@@ -5,6 +5,7 @@ import { cookies, headers } from "next/headers";
 import { z } from "zod";
 import { appOrigin, siteOrigin, configured, limit } from "@/lib/access";
 import { sessionCookieScope } from "@/lib/supabase/cookie-options";
+import { primaryAdminPath } from "@/lib/admin-paths";
 import { safeNext } from "@/lib/domain";
 import { createClient } from "@/lib/supabase/server";
 
@@ -64,7 +65,7 @@ export async function submitAuth(_state: AuthState, form: FormData): Promise<Aut
     httpOnly: false,
   });
 
-  redirect(new URL(destination, appOrigin()).toString());
+  redirect(new URL(primaryAdminPath(destination), appOrigin()).toString());
 }
 
 export async function logout() {

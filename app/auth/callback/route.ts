@@ -2,6 +2,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { appOrigin, siteOrigin, configured } from "@/lib/access";
 import { sessionCookieScope } from "@/lib/supabase/cookie-options";
+import { isShortAdminPath, primaryAdminPath } from "@/lib/admin-paths";
 import { safeNext } from "@/lib/domain";
 
 export async function GET(request: NextRequest) {
@@ -34,11 +35,11 @@ export async function GET(request: NextRequest) {
         const { data } = await db.from("workspaces").select("slug").order("created_at").limit(1).maybeSingle();
         path = data ? "/w/" + data.slug : "/access-denied";
       }
-      setDashboardIntro = path.startsWith("/w/");
+      setDashboardIntro = path.startsWith("/w/") || isShortAdminPath(path);
     }
   }
   const destinationOrigin = setDashboardIntro ? appOrigin() : origin;
-  const redirectResponse = NextResponse.redirect(new URL(path, destinationOrigin));
+  const redirectResponse = NextResponse.redirect(new URL(primaryAdminPath(path), destinationOrigin));
   if (setDashboardIntro) {
     redirectResponse.cookies.set("ajm_dashboard_intro", "1", {
       ...sessionCookieScope(request.nextUrl.hostname),

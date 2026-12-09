@@ -1,4 +1,5 @@
-﻿import type { NextConfig } from "next";
+import type { NextConfig } from "next";
+import { adminPages } from "./lib/admin-paths";
 
 const nextConfig: NextConfig = {
   output:"standalone",
@@ -10,9 +11,23 @@ const nextConfig: NextConfig = {
     return [{
       source: "/",
       has: [{ type: "host", value: "app.tatabersama.web.id" }],
-      destination: "/w/ajm/overview",
+      destination: "/dashboard",
       permanent: false,
-    }, ...["/login", "/cobalogin2", "/reset-password", "/auth/:path*", "/progress/:path*", "/cobaprogress2/:path*"].map(source => ({
+    }, ...["tatabersama.web.id", "www.tatabersama.web.id"].flatMap(host => adminPages.flatMap(page => [
+      { source: page.path, destination: `https://app.tatabersama.web.id${page.path}` },
+      ...(page.segment === "projects" ? [{ source: `${page.path}/:path+`, destination: `https://app.tatabersama.web.id${page.path}/:path*` }] : []),
+    ].map(route => ({ ...route, has: [{ type: "host" as const, value: host }], permanent: false })))), {
+      source: "/w/ajm",
+      destination: "/dashboard",
+      permanent: false,
+    }, {
+      source: "/ringkasan",
+      destination: "/dashboard",
+      permanent: false,
+    }, ...adminPages.flatMap(page => [
+      { source: `/w/ajm/${page.segment}`, destination: page.path, permanent: false },
+      ...(page.segment === "projects" ? [{ source: `/w/ajm/${page.segment}/:path+`, destination: `${page.path}/:path*`, permanent: false }] : []),
+    ]), ...["/login", "/cobalogin2", "/reset-password", "/auth/:path*", "/progress/:path*", "/cobaprogress2/:path*"].map(source => ({
       source,
       destination: `https://tatabersama.web.id${source}`,
       has: [{ type: "host" as const, value: "app.tatabersama.web.id" }],
@@ -28,6 +43,12 @@ const nextConfig: NextConfig = {
       permanent: false,
     })))];
   },
+  async rewrites() {
+    return adminPages.flatMap(page => [
+      { source: page.path, destination: `/w/ajm/${page.segment}` },
+      ...(page.segment === "projects" ? [{ source: `${page.path}/:path+`, destination: `/w/ajm/${page.segment}/:path*` }] : []),
+    ]);
+  },
   async headers(){
     const common=[
       {key:"X-Content-Type-Options",value:"nosniff"},
@@ -38,6 +59,9 @@ const nextConfig: NextConfig = {
     return [
       {source:"/:path*",headers:common},
       {source:"/w/:path*",headers:[{key:"Cache-Control",value:"private, no-store"}]},
+      ...adminPages.flatMap(page => [page.path, ...(page.segment === "projects" ? [`${page.path}/:path*`] : [])].map(source => ({
+        source, headers: [{ key: "Cache-Control", value: "private, no-store" }],
+      }))),
       {source:"/cobaadmin2/:path*",headers:[{key:"Cache-Control",value:"private, no-store"}]},
       ...["/login", "/cobalogin2", "/reset-password", "/auth/:path*"].map(source => ({
         source,

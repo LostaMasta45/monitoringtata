@@ -4,6 +4,7 @@ import Link, { useLinkStatus } from "next/link";
 import { useState, type ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 import { useAdminPreviewPath } from "@/components/admin-preview-context";
+import { isShortAdminPath } from "@/lib/admin-paths";
 
 function PendingHint() {
   const { pending } = useLinkStatus();
@@ -21,12 +22,12 @@ export function WorkspaceLink({ href, children, className, onClick, onMouseEnter
   const destination = typeof href === "string" ? previewPath(href) : undefined;
   // The intercepted PO detail route can treat "new" as an ID during soft navigation.
   // Enter creation through its canonical page from every shared create link.
-  const canonicalCreate = destination !== undefined && /^\/(?:w|cobaadmin2?)\/[^/]+\/projects\/new\/?(?:[?#]|$)/.test(destination);
+  const canonicalCreate = destination !== undefined && (/^\/(?:w|cobaadmin2?)\/[^/]+\/projects\/new\/?(?:[?#]|$)/.test(destination) || /^\/po\/new\/?(?:[?#]|$)/.test(destination));
   function warm() {
     if (canonicalCreate) return;
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
     if (connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType ?? "")) return;
-    const page = destination?.startsWith("/w/") || destination?.startsWith("/cobaadmin/") || destination?.startsWith("/cobaadmin2/") || destination === "/progress" || destination?.startsWith("/progress/");
+    const page = (destination !== undefined && isShortAdminPath(destination)) || destination?.startsWith("/w/") || destination?.startsWith("/cobaadmin/") || destination?.startsWith("/cobaadmin2/") || destination === "/progress" || destination?.startsWith("/progress/");
     if (page && !props.target && props.download === undefined) setIntent(destination);
   }
   return (

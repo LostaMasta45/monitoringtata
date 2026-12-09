@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { WorkspaceLink as Link } from "@/components/workspace-link";
 import { CheckCircle2, FileCheck2, FileText, ReceiptText, Target } from "lucide-react";
 import { pageMember } from "@/lib/access";
 import { formatDate, readFilters, urlFilters, type Search } from "@/lib/domain";

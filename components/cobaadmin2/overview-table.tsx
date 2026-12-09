@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { WorkspaceLink as Link } from "@/components/workspace-link";
 import { useMemo, useState } from "react";
 import { Check, ChevronRight, MoreHorizontal, Search, SlidersHorizontal } from "lucide-react";
 import {

@@ -6,6 +6,7 @@ import { createClient as createSupabase } from "@supabase/supabase-js";
 import { notFound, redirect } from "next/navigation";
 import { role, slugSchema, uuid, type Result } from "@/lib/domain";
 import type { AppDatabase } from "@/lib/supabase/types/client";
+import { primaryAdminPath } from "@/lib/admin-paths";
 
 export class AccessError extends Error {
   constructor(public code: "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "UNAVAILABLE") {
@@ -97,7 +98,7 @@ export async function pageMember(slug: string, path: string, admin = false) {
     return await member(slug, admin);
   } catch (error) {
     if (error instanceof AccessError) {
-      if (error.code === "UNAUTHENTICATED") redirect(new URL("/login?next=" + encodeURIComponent(path), siteOrigin()).toString());
+      if (error.code === "UNAUTHENTICATED") redirect(new URL("/login?next=" + encodeURIComponent(primaryAdminPath(path)), siteOrigin()).toString());
       if (error.code === "FORBIDDEN") redirect("/access-denied");
       if (error.code === "NOT_FOUND") notFound();
     }

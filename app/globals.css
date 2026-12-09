@@ -133,7 +133,9 @@
   input, select, textarea { accent-color: var(--primary); caret-color: var(--primary); }
   ::selection { background: var(--running-surface); color: var(--foreground); }
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+    *, *::before, *::after { transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+    /* The login's optional construction scene defines its own gentler motion. */
+    *:not(.v2-ambient-motion), *::before, *::after { animation-duration: 0.001ms !important; }
   }
 }
 

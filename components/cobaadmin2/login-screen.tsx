@@ -20,7 +20,7 @@ export function V2LoginScreen({ mode, next, issue, loginPath = "/cobalogin2", pr
   const recover = mode === "recover";
   const update = mode === "update";
   const mismatch = update && confirmation.length > 0 && confirmation !== password;
-  return <main className="v2-login-page">
+  return <main className="v2-login-page" data-auth-mode={mode}>
     <section className="v2-login-side">
       <header className="v2-preview-brandbar"><Link href={progressPath} className="v2-preview-brand"><span className="v2-brand-mark"><HardHat size={23} aria-hidden="true" /></span><span><strong>AJM<span className="v2-brand-light"> Monitoring</span></strong><small>PROJECT WORKSPACE</small></span></Link><ThemeToggle /></header>
       <div className="v2-login-form-wrap">

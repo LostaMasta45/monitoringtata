@@ -2,8 +2,13 @@
 
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
+import { adminPages } from "@/lib/admin-paths";
 import { siteOrigin, dbFailure, fail, handleError, limit, member, privilegedClient } from "@/lib/access";
 import { progress, projectInput, role, stageInput, uuid, version, type Result } from "@/lib/domain";
+
+function revalidatePrimaryWorkspace(slug: string) {
+  if (slug === "ajm") adminPages.forEach(page => revalidatePath(page.path));
+}
 
 const envelope = z.discriminatedUnion("operation", [
   z.object({ operation: z.literal("create"), id: uuid, payload: projectInput }),
@@ -33,6 +38,7 @@ export async function saveProject(slug: string, input: unknown): Promise<Result<
     const data = z.object({id:uuid,version}).safeParse(res.data);
     if (!data.success) return fail("SERVER");
     revalidatePath("/w/" + slug, "layout");
+    revalidatePrimaryWorkspace(slug);
     revalidatePath("/cobaadmin2/" + slug, "layout");
     return {ok:true,data:data.data};
   } catch (error) {
@@ -82,6 +88,7 @@ export async function inviteMember(slug: string, input: unknown): Promise<Result
     const result = await service.rpc("attach_invited_member",{target:m.workspace.id,actor:m.user.id,member:userId,desired});
     if (result.error) return dbFailure(result.error);
     revalidatePath("/w/" + slug + "/settings");
+    revalidatePrimaryWorkspace(slug);
     revalidatePath("/cobaadmin/" + slug + "/settings");
     revalidatePath("/cobaadmin2/" + slug + "/settings");
     return {ok:true,data:{email,status:confirmed ? "added" : wasExisting ? "resent" : "invited"}};
@@ -98,6 +105,7 @@ export async function updateMember(slug: string, input: unknown): Promise<Result
     const res = await m.db.rpc("manage_member",{target:m.workspace.id,member:parsed.data.id,desired:parsed.data.desired});
     if (res.error) return dbFailure(res.error);
     revalidatePath("/w/" + slug + "/settings");
+    revalidatePrimaryWorkspace(slug);
     revalidatePath("/cobaadmin2/" + slug + "/settings");
     return {ok:true,data:null};
   } catch (error) {
@@ -127,6 +135,7 @@ export async function updatePublicSettings(
     });
     if (res.error) return dbFailure(res.error);
     revalidatePath("/w/" + slug, "layout");
+    revalidatePrimaryWorkspace(slug);
     revalidatePath("/cobaadmin2/" + slug, "layout");
     return { ok: true, data: parsed.data };
   } catch (error) {

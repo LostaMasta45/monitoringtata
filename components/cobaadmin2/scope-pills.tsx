@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useAdminPreviewPath } from "@/components/admin-preview-context";
 import { ChevronDown } from "lucide-react";
 import { urlFilters, type Filters, type Plant, type Search } from "@/lib/domain-display";
 
@@ -20,10 +21,11 @@ export function V2ScopePills({
   showStatus?: boolean;
 }) {
   const router = useRouter();
+  const route = useAdminPreviewPath();
   const activePlants = plants.filter((p) => p.active);
 
   function pushPatch(patch: Record<string, string | null>) {
-    router.push(basePath + urlFilters(raw, { ...patch, page: null }));
+    router.push(route(basePath + urlFilters(raw, { ...patch, page: null })));
   }
 
   return (
