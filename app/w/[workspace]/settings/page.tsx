@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+﻿import { WorkspaceLink as Link } from "@/components/workspace-link";
 import { Archive, Factory, Globe, Link2, Settings as SettingsIcon, ShieldCheck, Users } from "lucide-react";
 import { z } from "zod";
 import { Badge } from "@/components/ui/badge";

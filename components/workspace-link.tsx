@@ -13,14 +13,15 @@ function PendingHint() {
   ) : null;
 }
 
-// Warm only the menu the user intends to open, not every private sidebar route.
+// Warm only the page the user intends to open, including links inside cards.
 export function WorkspaceLink({ href, children, className, onMouseEnter, onFocus, onTouchStart, prefetch, ...props }: ComponentProps<typeof Link>) {
   const [intent, setIntent] = useState<string>();
   const destination = typeof href === "string" ? href : undefined;
   function warm() {
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
     if (connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType ?? "")) return;
-    if (destination?.startsWith("/w/") && !props.target) setIntent(destination);
+    const page = destination?.startsWith("/w/") || destination === "/progress" || destination?.startsWith("/progress/");
+    if (page && !props.target && props.download === undefined) setIntent(destination);
   }
   return (
     <Link

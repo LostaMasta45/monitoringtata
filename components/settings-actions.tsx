@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import Link from "next/link";
+import { WorkspaceLink as Link } from "@/components/workspace-link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Copy, ExternalLink, Globe, Link2, TriangleAlert, UserPlus } from "lucide-react";

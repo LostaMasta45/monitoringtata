@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+﻿import { WorkspaceLink as Link } from "@/components/workspace-link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";

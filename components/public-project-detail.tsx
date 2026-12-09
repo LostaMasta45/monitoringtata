@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { WorkspaceLink as Link } from "@/components/workspace-link";
 import { useState } from "react";
 import { ArrowLeft, CheckCircle2, Clock3, Download, Eye, FileText, History, Lock } from "lucide-react";
 import { toast } from "sonner";

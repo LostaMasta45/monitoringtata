@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { WorkspaceLink as Link } from "@/components/workspace-link";
 import { ArrowUpRight, ChartColumn, ClipboardList, Gauge, Settings } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

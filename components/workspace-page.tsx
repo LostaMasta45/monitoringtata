@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ScopeFilters } from "@/components/scope-filters";
 import { urlFilters, type Search } from "@/lib/domain";
-import Link from "next/link";
+import { WorkspaceLink as Link } from "@/components/workspace-link";
 import { Plus } from "lucide-react";
 
 const sections = {
