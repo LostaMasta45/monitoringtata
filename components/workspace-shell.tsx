@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import dynamic from "next/dynamic";
 import { WorkspaceLink as Link } from "@/components/workspace-link";
 import { useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -60,6 +61,11 @@ import type { NavSummary } from "@/lib/project-queries";
 import { cn } from "@/lib/utils";
 import { ReportDownload } from "@/components/report-download";
 
+const DashboardPostLoginIntro = dynamic(
+  () => import("@/components/page-intro-loaders").then((m) => m.DashboardPostLoginIntro),
+  { ssr: false },
+);
+
 const nav = [
   { path: "overview", label: "Ringkasan", mobileLabel: "Ringkasan", group: "monitoring", Icon: LayoutDashboard },
   { path: "operations", label: "Progres & Alarm", mobileLabel: "Progres", group: "monitoring", Icon: Gauge },
@@ -77,6 +83,7 @@ type MenuItem = BaseMenuItem & {
   badgeCount?: number;
   badgeTone?: "critical" | "warning" | "neutral";
 };
+
 export type SidebarMode = "expanded" | "compact" | "hidden";
 
 const sidebarLabels: Record<SidebarMode, string> = {
@@ -408,6 +415,7 @@ export function WorkspaceShell({
   displayName,
   admin,
   initialSidebarMode,
+  showPostLoginIntro = false,
   navSummary,
   revision,
   children,
@@ -419,6 +427,7 @@ export function WorkspaceShell({
   displayName: string;
   admin: boolean;
   initialSidebarMode: SidebarMode;
+  showPostLoginIntro?: boolean;
   navSummary: NavSummary;
   revision: number | null;
   children: React.ReactNode;
@@ -491,6 +500,7 @@ export function WorkspaceShell({
 
   return (
     <SyncProvider id={id} slug={slug} revision={revision} role={admin ? "admin" : "viewer"}>
+      {admin && showPostLoginIntro && <DashboardPostLoginIntro initialShow workspaceName={name} />}
       {admin ? (
         <SidebarProvider
           open={sidebarMode === "expanded"}

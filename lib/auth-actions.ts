@@ -1,7 +1,7 @@
 ﻿"use server";
 
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { z } from "zod";
 import { appOrigin, configured, limit } from "@/lib/access";
 import { safeNext } from "@/lib/domain";
@@ -44,6 +44,15 @@ export async function submitAuth(_state: AuthState, form: FormData): Promise<Aut
     const { data } = await db.from("workspaces").select("slug").order("created_at").limit(1).maybeSingle();
     destination = data ? "/w/" + data.slug : "/access-denied";
   }
+
+  const cookieStore = await cookies();
+  cookieStore.set("ajm_dashboard_intro", "1", {
+    path: "/",
+    maxAge: 60,
+    sameSite: "lax",
+    httpOnly: false,
+  });
+
   redirect(destination);
 }
 

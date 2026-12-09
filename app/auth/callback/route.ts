@@ -20,6 +20,7 @@ export async function GET(request: NextRequest) {
         : undefined;
 
   let path = "/login?error=1";
+  let setDashboardIntro = false;
   if (response && !response.error) {
     if (flow === "recovery" || flow === "invite" || type === "invite" || type === "recovery") {
       path = "/reset-password?mode=update";
@@ -29,7 +30,17 @@ export async function GET(request: NextRequest) {
         const { data } = await db.from("workspaces").select("slug").order("created_at").limit(1).maybeSingle();
         path = data ? "/w/" + data.slug : "/access-denied";
       }
+      setDashboardIntro = path.startsWith("/w/");
     }
   }
-  return NextResponse.redirect(new URL(path, origin));
+  const redirectResponse = NextResponse.redirect(new URL(path, origin));
+  if (setDashboardIntro) {
+    redirectResponse.cookies.set("ajm_dashboard_intro", "1", {
+      path: "/",
+      maxAge: 60,
+      sameSite: "lax",
+      httpOnly: false,
+    });
+  }
+  return redirectResponse;
 }

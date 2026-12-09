@@ -5,6 +5,7 @@ import { BarChart3, ClipboardList, Factory, LayoutDashboard, Lock } from "lucide
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/appearance";
 import { PublicSyncBadge } from "@/components/public-sync";
+import { ProgressFirstVisitIntro } from "@/components/page-intro-loaders";
 
 const sections = [
   { id: "ringkasan", label: "Ringkasan", Icon: LayoutDashboard },
@@ -30,6 +31,7 @@ export function PublicViewerShell({
 }) {
   return (
     <div className="workspace-frame min-h-svh min-w-0 bg-background text-foreground">
+      <ProgressFirstVisitIntro workspaceName={workspaceName} />
       <a
         href="#main-public"
         className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-card focus:px-4 focus:py-3"

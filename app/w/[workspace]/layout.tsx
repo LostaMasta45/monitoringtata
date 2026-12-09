@@ -30,6 +30,7 @@ export default async function Layout({
 
   const cookie = m.admin ? cookieStore.get("ajm_sidebar_mode")?.value : undefined;
   const initialSidebarMode = cookie === "hidden" || cookie === "compact" ? cookie : "expanded";
+  const showPostLoginIntro = m.admin && cookieStore.get("ajm_dashboard_intro")?.value === "1";
   const displayName = profileRes?.display_name?.trim() || (m.user.email ? m.user.email.split("@")[0] : "Admin AJM");
 
   return (
@@ -42,6 +43,7 @@ export default async function Layout({
       admin={m.admin}
       revision={m.workspace.revision}
       initialSidebarMode={initialSidebarMode}
+      showPostLoginIntro={showPostLoginIntro}
       navSummary={navSummary}
     >
       {children}
