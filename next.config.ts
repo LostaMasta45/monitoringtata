@@ -36,6 +36,7 @@ const nextConfig: NextConfig = {
       { source: "/w/:path*", destination: "https://app.tatabersama.web.id/w/:path*" },
       { source: "/cobaadmin/:path*", destination: "https://app.tatabersama.web.id/cobaadmin/:path*" },
       { source: "/cobaadmin2/:path*", destination: "https://app.tatabersama.web.id/cobaadmin2/:path*" },
+      { source: "/cobaadmin3/:path*", destination: "https://app.tatabersama.web.id/cobaadmin3/:path*" },
       { source: "/access-denied", destination: "https://app.tatabersama.web.id/access-denied" },
     ].map(route => ({
       ...route,
@@ -63,6 +64,7 @@ const nextConfig: NextConfig = {
         source, headers: [{ key: "Cache-Control", value: "private, no-store" }],
       }))),
       {source:"/cobaadmin2/:path*",headers:[{key:"Cache-Control",value:"private, no-store"}]},
+      {source:"/cobaadmin3/:path*",headers:[{key:"Cache-Control",value:"private, no-store"}]},
       ...["/login", "/cobalogin2", "/reset-password", "/auth/:path*"].map(source => ({
         source,
         headers: [{ key: "Cache-Control", value: "private, no-store" }],

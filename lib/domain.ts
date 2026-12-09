@@ -114,5 +114,5 @@ export type ProjectInput = z.infer<typeof projectInput>;
 export type StageInput = z.infer<typeof stageInput>;
 
 export function safeNext(value: unknown, fallback = "/") {
-  return typeof value === "string" && (isShortAdminPath(value) || /^\/(?:w|cobaadmin2?)\/[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9-]+)*(?:\?[^\\\s]*)?$/.test(value)) ? primaryAdminPath(value) : fallback;
+  return typeof value === "string" && (isShortAdminPath(value) || /^\/(?:w|cobaadmin[23]?)\/[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9-]+)*(?:\?[^\\\s]*)?$/.test(value)) ? primaryAdminPath(value) : fallback;
 }

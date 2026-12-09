@@ -22,12 +22,12 @@ export function WorkspaceLink({ href, children, className, onClick, onMouseEnter
   const destination = typeof href === "string" ? previewPath(href) : undefined;
   // The intercepted PO detail route can treat "new" as an ID during soft navigation.
   // Enter creation through its canonical page from every shared create link.
-  const canonicalCreate = destination !== undefined && (/^\/(?:w|cobaadmin2?)\/[^/]+\/projects\/new\/?(?:[?#]|$)/.test(destination) || /^\/po\/new\/?(?:[?#]|$)/.test(destination));
+  const canonicalCreate = destination !== undefined && (/^\/(?:w|cobaadmin[23]?)\/[^/]+\/projects\/new\/?(?:[?#]|$)/.test(destination) || /^\/po\/new\/?(?:[?#]|$)/.test(destination));
   function warm() {
     if (canonicalCreate) return;
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
     if (connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType ?? "")) return;
-    const page = (destination !== undefined && isShortAdminPath(destination)) || destination?.startsWith("/w/") || destination?.startsWith("/cobaadmin/") || destination?.startsWith("/cobaadmin2/") || destination === "/progress" || destination?.startsWith("/progress/");
+    const page = (destination !== undefined && isShortAdminPath(destination)) || destination?.startsWith("/w/") || destination?.startsWith("/cobaadmin/") || destination?.startsWith("/cobaadmin2/") || destination?.startsWith("/cobaadmin3/") || destination === "/progress" || destination?.startsWith("/progress/");
     if (page && !props.target && props.download === undefined) setIntent(destination);
   }
   return (

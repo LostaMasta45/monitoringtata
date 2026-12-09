@@ -40,6 +40,7 @@ export async function saveProject(slug: string, input: unknown): Promise<Result<
     revalidatePath("/w/" + slug, "layout");
     revalidatePrimaryWorkspace(slug);
     revalidatePath("/cobaadmin2/" + slug, "layout");
+    revalidatePath("/cobaadmin3/" + slug, "layout");
     return {ok:true,data:data.data};
   } catch (error) {
     return handleError(error);
@@ -91,6 +92,7 @@ export async function inviteMember(slug: string, input: unknown): Promise<Result
     revalidatePrimaryWorkspace(slug);
     revalidatePath("/cobaadmin/" + slug + "/settings");
     revalidatePath("/cobaadmin2/" + slug + "/settings");
+    revalidatePath("/cobaadmin3/" + slug + "/settings");
     return {ok:true,data:{email,status:confirmed ? "added" : wasExisting ? "resent" : "invited"}};
   } catch (error) {
     return handleError(error);
@@ -107,6 +109,7 @@ export async function updateMember(slug: string, input: unknown): Promise<Result
     revalidatePath("/w/" + slug + "/settings");
     revalidatePrimaryWorkspace(slug);
     revalidatePath("/cobaadmin2/" + slug + "/settings");
+    revalidatePath("/cobaadmin3/" + slug + "/settings");
     return {ok:true,data:null};
   } catch (error) {
     return handleError(error);
@@ -137,6 +140,7 @@ export async function updatePublicSettings(
     revalidatePath("/w/" + slug, "layout");
     revalidatePrimaryWorkspace(slug);
     revalidatePath("/cobaadmin2/" + slug, "layout");
+    revalidatePath("/cobaadmin3/" + slug, "layout");
     return { ok: true, data: parsed.data };
   } catch (error) {
     return handleError(error);

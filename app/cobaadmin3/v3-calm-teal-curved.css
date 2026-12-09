@@ -1,0 +1,327 @@
+/* V3 Calm Teal (FigCraft Curved Connected Header + Distinct Light / Dark Modes + Concave Dock) — strictly scoped to /cobaadmin3 */
+
+[data-v3-curved="true"] {
+  /* LIGHT MODE: Vibrant Calm Teal Curved Canopy (clearly distinct from Dark Mode Midnight Obsidian) */
+  --v3-header-top: #0F766E;
+  --v3-header-mid: #0D6B64;
+  --v3-header-bot: #0A5651;
+  --v3-header-glow: rgba(94, 234, 212, 0.24);
+  --v3-header-border: rgba(255, 255, 255, 0.16);
+  --v3-header-shadow: 0 12px 28px rgba(15, 118, 110, 0.20);
+  --v3-header-ink: #FFFFFF;
+  --v3-header-muted: rgba(255, 255, 255, 0.80);
+  --v3-header-chip-bg: rgba(255, 255, 255, 0.15);
+  --v3-header-chip-border: rgba(255, 255, 255, 0.24);
+  --v3-header-chip-active-bg: #FFFFFF;
+  --v3-header-chip-active-ink: #0B5953;
+  --v3-topbar-bg: #0F766E;
+  --v3-topbar-pill: rgba(255, 255, 255, 0.18);
+  --v3-topbar-hover: rgba(255, 255, 255, 0.14);
+  --v3-topbar-avatar-bg: #FFFFFF;
+  --v3-topbar-avatar-ink: #0F766E;
+
+  /* LIGHT MODE: Connected Overlapping Hero Card — Pure Crisp White */
+  --v3-hero-bg: #FFFFFF;
+  --v3-hero-border: #E2ECE9;
+  --v3-hero-shadow: 0 12px 30px rgba(15, 118, 110, 0.12), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --v3-hero-inner: #F2F7F6;
+  --v3-hero-ink: #111315;
+  --v3-hero-muted: #566573;
+
+  /* LIGHT MODE: Archive Curved Canopy — Warm Amber */
+  --v3-archive-header-top: #B45309;
+  --v3-archive-header-bot: #92400E;
+  --v3-archive-bg: #FFFFFF;
+  --v3-archive-border: rgba(217, 119, 6, 0.28);
+  --v3-archive-ink: #78350F;
+  --v3-archive-muted: #92400E;
+
+  /* LIGHT MODE: FigCraft Bento Cards (Bright Calm Teal + Sunny Warm Gold) */
+  --v3-bento-teal-bg: linear-gradient(155deg, #14A396 0%, #0D7A72 100%);
+  --v3-bento-teal-border: rgba(15, 118, 110, 0.18);
+  --v3-bento-teal-ink: #FFFFFF;
+  --v3-bento-teal-sub: rgba(255, 255, 255, 0.88);
+  --v3-bento-teal-icon: rgba(255, 255, 255, 0.20);
+
+  --v3-bento-amber-bg: linear-gradient(155deg, #F8C958 0%, #EAA326 100%);
+  --v3-bento-amber-border: rgba(217, 119, 6, 0.22);
+  --v3-bento-amber-ink: #1F1604;
+  --v3-bento-amber-sub: #5C3D06;
+  --v3-bento-amber-icon: rgba(31, 22, 4, 0.12);
+
+  /* LIGHT MODE: FigCraft Portal Outline Pill */
+  --v3-portal-pill-bg: #FFFFFF;
+  --v3-portal-pill-border: #111315;
+  --v3-portal-pill-ink: #111315;
+
+  /* Concave Curved Bottom Dock — Light Mode */
+  --v3-dock-bg: #FFFFFF;
+  --v3-dock-border: #E2EAE8;
+  --v3-dock-shadow: rgba(15, 23, 42, 0.10);
+  --v3-dock-ink: #64748B;
+  --v3-dock-active: var(--v2-accent);
+  --v3-fab-shadow: 0 8px 22px rgba(15, 118, 110, 0.36);
+
+  /* Dark Obsidian Panels (Auth showcase & Public /progress hero) */
+  --v3-obsidian-top: #11161C;
+  --v3-obsidian-mid: #161D26;
+  --v3-obsidian-bot: #0D1218;
+  --v3-obsidian-border: rgba(255, 255, 255, 0.10);
+  --v3-obsidian-glass: rgba(255, 255, 255, 0.08);
+  --v3-obsidian-glass-hover: rgba(255, 255, 255, 0.14);
+  --v3-pillbar-bg: #11161C;
+  --v3-pillbar-shadow: 0 14px 34px rgba(8, 12, 20, 0.32);
+}
+
+.dark [data-v3-curved="true"] {
+  /* DARK MODE: Deep Midnight Obsidian Curved Canopy (unmistakably dark vs Light Mode Teal) */
+  --v3-header-top: #0C121D;
+  --v3-header-mid: #111B2B;
+  --v3-header-bot: #0B121E;
+  --v3-header-glow: rgba(45, 212, 191, 0.20);
+  --v3-header-border: rgba(45, 212, 191, 0.14);
+  --v3-header-shadow: 0 14px 34px rgba(0, 0, 0, 0.48);
+  --v3-header-ink: #F8FAFC;
+  --v3-header-muted: #94A3B8;
+  --v3-header-chip-bg: rgba(255, 255, 255, 0.07);
+  --v3-header-chip-border: rgba(255, 255, 255, 0.12);
+  --v3-header-chip-active-bg: #14B8A6;
+  --v3-header-chip-active-ink: #04201E;
+  --v3-topbar-bg: #0C121D;
+  --v3-topbar-pill: rgba(255, 255, 255, 0.08);
+  --v3-topbar-hover: rgba(255, 255, 255, 0.10);
+  --v3-topbar-avatar-bg: #14B8A6;
+  --v3-topbar-avatar-ink: #04201E;
+
+  /* DARK MODE: Connected Overlapping Hero Card — Deep Elevated Slate Navy */
+  --v3-hero-bg: linear-gradient(160deg, #172337 0%, #111B2C 100%);
+  --v3-hero-border: rgba(45, 212, 191, 0.22);
+  --v3-hero-shadow: 0 14px 34px rgba(0, 0, 0, 0.50);
+  --v3-hero-inner: rgba(255, 255, 255, 0.055);
+  --v3-hero-ink: #F3F6FA;
+  --v3-hero-muted: #96A7C0;
+
+  /* DARK MODE: Archive Curved Canopy — Deep Espresso */
+  --v3-archive-header-top: #261909;
+  --v3-archive-header-bot: #191006;
+  --v3-archive-bg: linear-gradient(155deg, #2D1F0D 0%, #1D1408 100%);
+  --v3-archive-border: rgba(245, 158, 11, 0.30);
+  --v3-archive-ink: #FEF3C7;
+  --v3-archive-muted: #FCD34D;
+
+  /* DARK MODE: FigCraft Bento Cards (Deep Jewel Emerald + Deep Warm Bronze) */
+  --v3-bento-teal-bg: linear-gradient(155deg, #0E4B4C 0%, #092F34 100%);
+  --v3-bento-teal-border: rgba(45, 212, 191, 0.24);
+  --v3-bento-teal-ink: #F0FDFA;
+  --v3-bento-teal-sub: #5EEAD4;
+  --v3-bento-teal-icon: rgba(45, 212, 191, 0.16);
+
+  --v3-bento-amber-bg: linear-gradient(155deg, #3D2A0D 0%, #261907 100%);
+  --v3-bento-amber-border: rgba(251, 191, 36, 0.26);
+  --v3-bento-amber-ink: #FEF3C7;
+  --v3-bento-amber-sub: #FCD34D;
+  --v3-bento-amber-icon: rgba(251, 191, 36, 0.16);
+
+  /* DARK MODE: FigCraft Portal Outline Pill */
+  --v3-portal-pill-bg: #131D2E;
+  --v3-portal-pill-border: rgba(45, 212, 191, 0.32);
+  --v3-portal-pill-ink: #F0FDFA;
+
+  /* Concave Curved Bottom Dock — Dark Mode */
+  --v3-dock-bg: #131C2B;
+  --v3-dock-border: rgba(255, 255, 255, 0.09);
+  --v3-dock-shadow: rgba(0, 0, 0, 0.50);
+  --v3-dock-ink: #8A9AB2;
+  --v3-dock-active: #2DD4BF;
+  --v3-fab-shadow: 0 10px 26px rgba(20, 184, 166, 0.44);
+
+  --v3-obsidian-top: #0E1520;
+  --v3-obsidian-mid: #131D2C;
+  --v3-obsidian-bot: #0A1019;
+  --v3-pillbar-bg: #151F2E;
+  --v3-pillbar-shadow: 0 16px 38px rgba(0, 0, 0, 0.56), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+/* Seamless Adaptive Mobile Sticky Top Bar — exact color match to top edge of .v3-curved-header */
+[data-v3-curved="true"] .v3-adaptive-topbar {
+  background-color: var(--v3-topbar-bg);
+  padding-top: env(safe-area-inset-top, 0px);
+  color: var(--v3-header-ink);
+}
+
+/* Seamlessly match sticky top bar color when Archive curved canopy is active */
+[data-v3-curved="true"]:has(.v3-curved-archive) .v3-adaptive-topbar {
+  background-color: var(--v3-archive-header-top);
+  color: #FFFFFF;
+}
+
+/* FigCraft Signature Curved Header Canopy — starts with solid --v3-header-top at 0% so topbar seam is 100% invisible */
+[data-v3-curved="true"] .v3-curved-header {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(95% 75% at 92% 88%, var(--v3-header-glow) 0%, transparent 62%),
+    linear-gradient(180deg, var(--v3-header-top) 0%, var(--v3-header-mid) 56%, var(--v3-header-bot) 100%);
+  border-radius: 0 0 34px 34px;
+  box-shadow: var(--v3-header-shadow);
+  color: var(--v3-header-ink);
+}
+
+/* Archive Curved Header Canopy */
+[data-v3-curved="true"] .v3-curved-archive {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--v3-archive-header-top) 0%, var(--v3-archive-header-bot) 100%);
+  border-radius: 0 0 34px 34px;
+  box-shadow: var(--v3-header-shadow);
+  color: #FFFFFF;
+}
+
+/* Frosted Chip / Mini-Tile inside Curved Canopy */
+[data-v3-curved="true"] .v3-header-chip {
+  background-color: var(--v3-header-chip-bg);
+  border: 1px solid var(--v3-header-chip-border);
+  color: var(--v3-header-ink);
+}
+[data-v3-curved="true"] .v3-header-chip-active {
+  background-color: var(--v3-header-chip-active-bg);
+  border: 1px solid var(--v3-header-chip-active-bg);
+  color: var(--v3-header-chip-active-ink);
+}
+
+/* Connected Overlapping Hero Card (Pure White in Light Mode, Elevated Slate Navy in Dark Mode) */
+[data-v3-curved="true"] .v3-hero-surface {
+  background: var(--v3-hero-bg);
+  border: 1px solid var(--v3-hero-border);
+  border-radius: 26px;
+  box-shadow: var(--v3-hero-shadow);
+  color: var(--v3-hero-ink);
+}
+
+[data-v3-curved="true"] .v3-hero-inner {
+  background-color: var(--v3-hero-inner);
+  border-radius: 16px;
+}
+
+/* Connected Overlapping Archive Card */
+[data-v3-curved="true"] .v3-archive-surface {
+  background: var(--v3-archive-bg);
+  border: 1px solid var(--v3-archive-border);
+  border-radius: 26px;
+  box-shadow: var(--v3-hero-shadow);
+  color: var(--v3-archive-ink);
+}
+
+/* FigCraft Curved Bento Cards — Distinct Light (Bright Teal & Gold) vs Dark (Deep Jewel Teal & Bronze) */
+[data-v3-curved="true"] .v3-bento-emerald {
+  background: var(--v3-bento-teal-bg);
+  border: 1px solid var(--v3-bento-teal-border);
+  color: var(--v3-bento-teal-ink);
+  border-radius: 24px;
+}
+[data-v3-curved="true"] .v3-bento-emerald .v3-bento-sub {
+  color: var(--v3-bento-teal-sub);
+}
+[data-v3-curved="true"] .v3-bento-emerald .v3-bento-icon {
+  background-color: var(--v3-bento-teal-icon);
+  color: var(--v3-bento-teal-ink);
+}
+
+[data-v3-curved="true"] .v3-bento-amber {
+  background: var(--v3-bento-amber-bg);
+  border: 1px solid var(--v3-bento-amber-border);
+  color: var(--v3-bento-amber-ink);
+  border-radius: 24px;
+}
+[data-v3-curved="true"] .v3-bento-amber .v3-bento-sub {
+  color: var(--v3-bento-amber-sub);
+}
+[data-v3-curved="true"] .v3-bento-amber .v3-bento-icon {
+  background-color: var(--v3-bento-amber-icon);
+  color: var(--v3-bento-amber-ink);
+}
+
+/* FigCraft Portal Outline Pill Button */
+[data-v3-curved="true"] .v3-portal-pill {
+  background-color: var(--v3-portal-pill-bg);
+  border: 1.5px solid var(--v3-portal-pill-border);
+  color: var(--v3-portal-pill-ink);
+  border-radius: 9999px;
+}
+
+/* Concave Curved Bottom Navigation Dock */
+[data-v3-curved="true"] .v3-dock-shell {
+  filter: drop-shadow(0 -6px 20px var(--v3-dock-shadow));
+}
+
+[data-v3-curved="true"] .v3-dock-fab {
+  box-shadow: var(--v3-fab-shadow);
+}
+
+/* Obsidian Surfaces kept for Auth & Public /progress showcase headers */
+[data-v3-curved="true"] .v3-mobile-topbar {
+  background-color: var(--v3-obsidian-top);
+  padding-top: env(safe-area-inset-top, 0px);
+  color: #FFFFFF;
+}
+
+[data-v3-curved="true"] .v3-obsidian-hero {
+  position: relative;
+  background:
+    radial-gradient(120% 90% at 88% 8%, rgba(20, 184, 166, 0.20) 0%, rgba(20, 184, 166, 0) 58%),
+    linear-gradient(168deg, var(--v3-obsidian-top) 0%, var(--v3-obsidian-mid) 56%, var(--v3-obsidian-bot) 100%);
+  color: #FFFFFF;
+  border-radius: 0 0 32px 32px;
+  box-shadow: 0 14px 32px rgba(10, 15, 24, 0.16);
+}
+
+[data-v3-curved="true"] .v3-obsidian-chip {
+  background-color: var(--v3-obsidian-glass);
+  border: 1px solid var(--v3-obsidian-border);
+  color: rgba(255, 255, 255, 0.90);
+}
+[data-v3-curved="true"] .v3-obsidian-chip:hover {
+  background-color: var(--v3-obsidian-glass-hover);
+}
+[data-v3-curved="true"] .v3-obsidian-chip-active {
+  background-color: #FFFFFF;
+  border: 1px solid #FFFFFF;
+  color: #111315;
+}
+
+/* Floating Dark Pill Bar (used by Public /progress 3-tab mobile bar) */
+[data-v3-curved="true"] .v3-mobile-pillbar-wrap {
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+}
+[data-v3-curved="true"] .v3-mobile-pillbar {
+  background-color: var(--v3-pillbar-bg);
+  border: 1px solid var(--v3-obsidian-border);
+  border-radius: 9999px;
+  box-shadow: var(--v3-pillbar-shadow);
+}
+
+/* Horizontal non-clipping pill strips */
+[data-v3-curved="true"] .v3-scroll-chips {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+[data-v3-curved="true"] .v3-scroll-chips::-webkit-scrollbar {
+  display: none;
+}
+
+/* Subtle architectural grid overlay for Auth & Portal hero panels */
+[data-v3-curved="true"] .v3-blueprint-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Smooth FigCraft Curved Cards */
+[data-v3-curved="true"] .v2-card {
+  border-radius: 24px;
+}
