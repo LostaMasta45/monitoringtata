@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { CloudOff, RefreshCw } from "lucide-react";
@@ -10,19 +10,30 @@ import { cn } from "@/lib/utils";
 type Sync = { connected: boolean; online: boolean; last: string | null };
 const SyncContext = createContext<Sync>({ connected: false, online: true, last: null });
 
-function SyncConnection({ id, slug, children }: { id: string; slug: string; children: React.ReactNode }) {
+type SyncProps = { id: string; slug: string; revision: number | null; role: "admin" | "viewer"; children: React.ReactNode };
+
+function SyncConnection({ id, slug, revision, role, children }: SyncProps) {
   const [state, setState] = useState<Sync>({ connected: false, online: true, last: null });
   const router = useRouter();
   const cache = useQueryClient();
+  const renderedRevision = useRef(revision);
+  useEffect(() => { renderedRevision.current = revision; }, [revision]);
 
   useEffect(() => {
     const db = createClient();
     let active = true;
+    let inFlight = false;
+    let forceRequested = false;
     let timer: ReturnType<typeof setTimeout>;
-    const refresh = (reload = true) => {
+    const refresh = (force = false) => {
+      forceRequested ||= force;
       clearTimeout(timer);
       timer = setTimeout(async () => {
         if (!active || !navigator.onLine) return;
+        if (inFlight) { refresh(); return; }
+        const forceReload = forceRequested;
+        forceRequested = false;
+        inFlight = true;
         try {
           const res = await fetch("/api/w/" + slug + "/session", { cache: "no-store" });
           if (!active) return;
@@ -30,16 +41,21 @@ function SyncConnection({ id, slug, children }: { id: string; slug: string; chil
             cache.clear();
             router.replace(res.status === 401 ? "/login" : "/access-denied");
           } else if (res.ok) {
-            if (!reload) return;
-            await cache.invalidateQueries({ queryKey: ["workspace", id] });
+            const snapshot: { role: string; revision: number | null } = await res.json();
             if (!active) return;
-            router.refresh();
+            if (forceReload || snapshot.revision === null || snapshot.revision !== renderedRevision.current || snapshot.role !== role) {
+              await cache.invalidateQueries({ queryKey: ["workspace", id] });
+              if (!active) return;
+              router.refresh();
+            }
             setState((previous) => ({ ...previous, last: new Date().toISOString() }));
           } else {
             setState((previous) => ({ ...previous, connected: false }));
           }
         } catch {
           if (active) setState((previous) => ({ ...previous, connected: false }));
+        } finally {
+          inFlight = false;
         }
       }, 175);
     };
@@ -47,7 +63,9 @@ function SyncConnection({ id, slug, children }: { id: string; slug: string; chil
       setState((previous) => ({ ...previous, online: navigator.onLine }));
       if (navigator.onLine) refresh();
     };
-    const refetch = () => refresh();
+    // Data events and returning to the app also cover data outside the revision
+    // triggers (for example plant names). Initial subscription only checks it.
+    const refetch = () => refresh(true);
     const channel = db
       .channel("po:" + id)
       .on("postgres_changes", { event: "*", schema: "public", table: "projects", filter: "workspace_id=eq." + id }, refetch)
@@ -59,10 +77,12 @@ function SyncConnection({ id, slug, children }: { id: string; slug: string; chil
         setState((previous) => ({ ...previous, connected: status === "SUBSCRIBED" }));
         if (status === "SUBSCRIBED") refresh();
       });
-    const check = setInterval(() => refresh(false), 60000);
+    const check = setInterval(() => {
+      if (document.visibilityState === "visible") refresh();
+    }, 60000);
     const midnight = setInterval(() => {
       const now = new Date();
-      if ((now.getUTCHours() + 7) % 24 === 0 && now.getUTCMinutes() === 0) refresh();
+      if ((now.getUTCHours() + 7) % 24 === 0 && now.getUTCMinutes() === 0) refresh(true);
     }, 30000);
     window.addEventListener("online", connectivity);
     window.addEventListener("offline", connectivity);
@@ -78,7 +98,7 @@ function SyncConnection({ id, slug, children }: { id: string; slug: string; chil
       window.removeEventListener("focus", refetch);
       void db.removeChannel(channel);
     };
-  }, [cache, id, router, slug]);
+  }, [cache, id, role, router, slug]);
 
   return (
     <SyncContext.Provider value={state}>
@@ -92,11 +112,11 @@ function SyncConnection({ id, slug, children }: { id: string; slug: string; chil
   );
 }
 
-export function SyncProvider({ id, slug, children }: { id: string; slug: string; children: React.ReactNode }) {
+export function SyncProvider({ children, ...props }: SyncProps) {
   const [cache] = useState(() => new QueryClient());
   return (
     <QueryClientProvider client={cache}>
-      <SyncConnection id={id} slug={slug}>
+      <SyncConnection {...props}>
         {children}
       </SyncConnection>
     </QueryClientProvider>

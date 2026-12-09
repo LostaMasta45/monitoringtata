@@ -1,7 +1,15 @@
 ﻿import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/inter";
+import localFont from "next/font/local";
 import "./globals.css";
 import { AppearanceProvider } from "@/components/appearance";
+
+const inter = localFont({
+  src: "../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
+  variable: "--font-inter",
+  display: "swap",
+  weight: "100 900",
+  preload: true,
+});
 
 export const metadata: Metadata = {
   title: { default: "AJM Monitoring", template: "%s | AJM Monitoring" },
@@ -26,7 +34,7 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="id" suppressHydrationWarning>
+  return <html lang="id" className={inter.variable} suppressHydrationWarning>
     <body><AppearanceProvider>{children}</AppearanceProvider></body>
   </html>;
 }

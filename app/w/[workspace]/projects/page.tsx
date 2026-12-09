@@ -1,7 +1,7 @@
 ﻿import { redirect } from "next/navigation";
 import { pageMember } from "@/lib/access";
 import { readFilters, stages, urlFilters, type Search } from "@/lib/domain";
-import { getDashboard, listProjects } from "@/lib/project-queries";
+import { getDashboard, getWorkspaceFilters, listProjects } from "@/lib/project-queries";
 import { DocumentCounts, scopeText } from "@/components/dashboard-components";
 import { WorkspacePageHeader } from "@/components/workspace-page";
 import { ProjectControls, ProjectTable } from "@/components/project-table";
@@ -35,6 +35,7 @@ export default async function Projects({
           })),
         )
       : null,
+    getWorkspaceFilters(m),
   ]);
   if (list && f.page > Math.max(1, Math.ceil(list.totalCount / f.size))) {
     redirect(base + "/projects" + urlFilters(raw, { page: null }));

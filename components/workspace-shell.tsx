@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import Link from "next/link";
+import { WorkspaceLink as Link } from "@/components/workspace-link";
 import { useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
@@ -409,6 +409,7 @@ export function WorkspaceShell({
   admin,
   initialSidebarMode,
   navSummary,
+  revision,
   children,
 }: {
   slug: string;
@@ -419,6 +420,7 @@ export function WorkspaceShell({
   admin: boolean;
   initialSidebarMode: SidebarMode;
   navSummary: NavSummary;
+  revision: number | null;
   children: React.ReactNode;
 }) {
   const [sidebarMode, setSidebarMode] = useState(initialSidebarMode);
@@ -443,10 +445,10 @@ export function WorkspaceShell({
   const menu: MenuItem[] = available.map((item) => {
     let badgeCount: number | undefined;
     let badgeTone: "critical" | "warning" | "neutral" | undefined;
-    if (admin && item.path === "operations" && navSummary.alarmCount > 0) {
+    if (admin && navSummary && item.path === "operations" && navSummary.alarmCount > 0) {
       badgeCount = navSummary.alarmCount;
       badgeTone = navSummary.criticalCount > 0 ? "critical" : "warning";
-    } else if (admin && item.path === "projects" && navSummary.runningCount > 0) {
+    } else if (admin && navSummary && item.path === "projects" && navSummary.runningCount > 0) {
       badgeCount = navSummary.runningCount;
       badgeTone = "neutral";
     }
@@ -488,7 +490,7 @@ export function WorkspaceShell({
   const actions = <WorkspaceActions email={email} displayName={displayName} admin={admin} createHref={createHref} base={base} raw={Object.fromEntries(params)} />;
 
   return (
-    <SyncProvider id={id} slug={slug}>
+    <SyncProvider id={id} slug={slug} revision={revision} role={admin ? "admin" : "viewer"}>
       {admin ? (
         <SidebarProvider
           open={sidebarMode === "expanded"}

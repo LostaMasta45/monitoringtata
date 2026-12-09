@@ -6,7 +6,7 @@ import { Separator } from "@/components/ui/separator";
 import { Money } from "@/components/project-common";
 import { pageMember } from "@/lib/access";
 import { readFilters, urlFilters, type Search } from "@/lib/domain";
-import { getDashboard } from "@/lib/project-queries";
+import { getDashboard, getWorkspaceFilters } from "@/lib/project-queries";
 import { MeasureCard, SectionPanel, projectLink, scopeText, stageMeasure } from "@/components/dashboard-components";
 import { Meter, TonedCard, formatShare, ratioOf } from "@/components/metric-display";
 import { ComparisonBar, PipelineBar } from "@/components/progress-bars";
@@ -29,7 +29,7 @@ export default async function Finance({
   const base = "/w/" + workspace;
   const member = await pageMember(workspace, base + "/finance" + urlFilters(raw));
   const filters = readFilters(raw);
-  const data = await getDashboard(member, filters);
+  const [data] = await Promise.all([getDashboard(member, filters), getWorkspaceFilters(member)]);
 
   const paidMeasure = stageMeasure(data, "terbayar");
   const totalBig = BigInt(data.total.value);

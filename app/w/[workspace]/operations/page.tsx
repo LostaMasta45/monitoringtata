@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { pageMember } from "@/lib/access";
 import { formatDate, readFilters, urlFilters, type Search } from "@/lib/domain";
-import { getDashboard, listProjects } from "@/lib/project-queries";
+import { getDashboard, getWorkspaceFilters, listProjects } from "@/lib/project-queries";
 import { SectionPanel, projectLink, scopeText, stageMeasure } from "@/components/dashboard-components";
 import { Meter, TonedCard, formatShare, ratioOf } from "@/components/metric-display";
 import { HealthBar, MilestoneStepper } from "@/components/progress-bars";
@@ -31,6 +31,7 @@ export default async function Operations({
     getDashboard(member, filters),
     listProjects(member, { ...scope, status: "berjalan", page: filters.page }),
     listProjects(member, { ...scope, alarm: "active" }),
+    getWorkspaceFilters(member),
   ]);
 
   const runningTotal = stageMeasure(data, "berjalan").count;

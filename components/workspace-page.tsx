@@ -1,5 +1,5 @@
 ﻿import { ChartColumn, ClipboardList, Gauge, Info, LayoutDashboard } from "lucide-react";
-import { getPlants } from "@/lib/project-queries";
+import { getWorkspaceFilters } from "@/lib/project-queries";
 import type { Member } from "@/lib/access";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -34,8 +34,7 @@ export async function WorkspacePageHeader({
   section: keyof typeof sections;
   hideCreate?: boolean;
 }) {
-  const [plants, years] = await Promise.all([getPlants(m), m.db.rpc("project_years", { target: m.workspace.id })]);
-  if (years.error) throw new Error("Pilihan tahun tidak dapat dimuat.");
+  const { plants, years } = await getWorkspaceFilters(m);
   const projects = "/w/" + m.workspace.slug + "/projects";
   const { Icon, tone } = sections[section];
   const createHref = m.admin && !hideCreate ? projects + "/new" + urlFilters(raw) : undefined;
@@ -89,7 +88,7 @@ export async function WorkspacePageHeader({
       </div>
 
       <div className="border-t bg-muted/35 px-5 py-3 sm:px-6">
-        <ScopeFilters plants={plants} years={years.data ?? []} />
+        <ScopeFilters plants={plants} years={years} />
       </div>
     </Card>
   );

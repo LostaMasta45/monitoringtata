@@ -5,9 +5,9 @@ import { Card } from "@/components/ui/card";
 import { redirect } from "next/navigation";
 import { pageMember } from "@/lib/access";
 import { formatDate, readFilters, urlFilters, type Search } from "@/lib/domain";
-import { getDashboard, getPlants, listProjects } from "@/lib/project-queries";
+import { getDashboard, getPlants, getProfile, listProjects } from "@/lib/project-queries";
 import { AlarmStrip, ExecutiveCards, SectionPanel, projectLink, scopeText } from "@/components/dashboard-components";
-import { DashboardCharts } from "@/components/dashboard-charts";
+import { DeferredDashboardCharts as DashboardCharts } from "@/components/deferred-dashboard-charts";
 import { AdminWelcomeCard } from "@/components/admin-welcome-card";
 import { CrossMenuSummary } from "@/components/cross-menu-summary";
 import { ScopeFilters } from "@/components/scope-filters";
@@ -33,12 +33,12 @@ export default async function Overview({
     getPlants(m),
     m.db.rpc("project_years", { target: m.workspace.id }),
     listProjects(m, { ...f, sort: "po_date_desc", size: 25, page: 1, archived: false }),
-    m.db.from("profiles").select("display_name").eq("id", m.user.id).maybeSingle(),
+    getProfile(m),
   ]);
   if (yearsRes.error) throw new Error("Pilihan tahun tidak dapat dimuat.");
 
   const displayName =
-    profileRes.data?.display_name?.trim() || (m.user.email ? m.user.email.split("@")[0] : "Admin AJM");
+    profileRes?.display_name?.trim() || (m.user.email ? m.user.email.split("@")[0] : "Admin AJM");
   const activePlantsCount = plants.filter((p) => p.active).length;
 
   return (

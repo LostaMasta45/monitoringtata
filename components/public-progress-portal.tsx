@@ -28,7 +28,7 @@ import { Alarm, Money, StatusBadge } from "@/components/project-common";
 import { Meter, TonedCard, formatShare, ratioOf } from "@/components/metric-display";
 import { DocIndicatorDots, HealthBar, MilestoneStepper, PipelineBar } from "@/components/progress-bars";
 import { DocumentCounts, SectionPanel, scopeText, stageMeasure } from "@/components/dashboard-components";
-import { DashboardCharts } from "@/components/dashboard-charts";
+import { DeferredDashboardCharts as DashboardCharts } from "@/components/deferred-dashboard-charts";
 import {
   formatDate,
   sortLabels,

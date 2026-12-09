@@ -35,30 +35,37 @@ export type WorkspacePublicSettings = {
   public_settings_ready: boolean;
 };
 
-export const member = cache(async (slug: string, admin = false) => {
+const workspaceMember = cache(async (slug: string) => {
   if (!slugSchema.safeParse(slug).success) throw new AccessError("NOT_FOUND");
   const { db, user } = await identity();
-  let workspaceData: ({ id: string; slug: string; name: string } & WorkspacePublicSettings) | null = null;
+  let workspaceData: ({ id: string; slug: string; name: string; revision: number | null } & WorkspacePublicSettings) | null = null;
+  let membershipRole: unknown;
 
   const full = await db
-    .from("workspaces")
-    .select("id,slug,name,public_viewer_enabled,public_show_finance,public_show_documents")
-    .eq("slug", slug)
+    .from("workspace_members")
+    .select("role,workspace:workspaces!inner(id,slug,name,public_viewer_enabled,public_show_finance,public_show_documents,workspace_revisions(revision))")
+    .eq("user_id", user.id)
+    .eq("workspace.slug", slug)
     .maybeSingle();
 
   if (!full.error && full.data) {
-    workspaceData = { ...full.data, public_settings_ready: true };
+    workspaceData = { ...full.data.workspace, revision: full.data.workspace.workspace_revisions?.revision ?? null, public_settings_ready: true };
+    membershipRole = full.data.role;
   } else if (full.error && (full.error.code === "42703" || full.error.message.includes("public_viewer_enabled"))) {
-    const basic = await db.from("workspaces").select("id,slug,name").eq("slug", slug).maybeSingle();
+    const basic = await db.from("workspace_members")
+      .select("role,workspace:workspaces!inner(id,slug,name)")
+      .eq("user_id", user.id).eq("workspace.slug", slug).maybeSingle();
     if (basic.error) throw new AccessError("UNAVAILABLE");
     if (basic.data) {
       workspaceData = {
-        ...basic.data,
+        ...basic.data.workspace,
         public_viewer_enabled: true,
         public_show_finance: true,
         public_show_documents: false,
         public_settings_ready: false,
+        revision: null,
       };
+      membershipRole = basic.data.role;
     }
   } else if (full.error) {
     throw new AccessError("UNAVAILABLE");
@@ -66,17 +73,16 @@ export const member = cache(async (slug: string, admin = false) => {
 
   if (!workspaceData) throw new AccessError("FORBIDDEN");
 
-  const membership = await db
-    .from("workspace_members")
-    .select("role")
-    .eq("workspace_id", workspaceData.id)
-    .eq("user_id", user.id)
-    .maybeSingle();
-  if (membership.error) throw new AccessError("UNAVAILABLE");
-  const parsed = role.safeParse(membership.data?.role);
-  if (!parsed.success || (admin && parsed.data !== "admin")) throw new AccessError("FORBIDDEN");
+  const parsed = role.safeParse(membershipRole);
+  if (!parsed.success) throw new AccessError("FORBIDDEN");
   return { db, user, workspace: workspaceData, role: parsed.data, admin: parsed.data === "admin" };
 });
+// Deduplicate the authorized lookup across layouts and admin pages per request.
+export async function member(slug: string, admin = false) {
+  const result = await workspaceMember(slug);
+  if (admin && !result.admin) throw new AccessError("FORBIDDEN");
+  return result;
+}
 export type Member = Awaited<ReturnType<typeof member>>;
 
 export async function pageMember(slug: string, path: string, admin = false) {
