@@ -14,10 +14,14 @@ function PendingHint() {
 }
 
 // Warm only the page the user intends to open, including links inside cards.
-export function WorkspaceLink({ href, children, className, onMouseEnter, onFocus, onTouchStart, prefetch, ...props }: ComponentProps<typeof Link>) {
+export function WorkspaceLink({ href, children, className, onClick, onMouseEnter, onFocus, onTouchStart, prefetch, ...props }: ComponentProps<typeof Link>) {
   const [intent, setIntent] = useState<string>();
   const destination = typeof href === "string" ? href : undefined;
+  // The intercepted PO detail route can treat "new" as an ID during soft navigation.
+  // Enter creation through its canonical page from every shared create link.
+  const canonicalCreate = destination !== undefined && /^\/w\/[^/]+\/projects\/new\/?(?:[?#]|$)/.test(destination);
   function warm() {
+    if (canonicalCreate) return;
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
     if (connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType ?? "")) return;
     const page = destination?.startsWith("/w/") || destination === "/progress" || destination?.startsWith("/progress/");
@@ -28,7 +32,13 @@ export function WorkspaceLink({ href, children, className, onMouseEnter, onFocus
       {...props}
       href={href}
       className={cn("relative", className)}
-      prefetch={prefetch ?? (intent === destination && destination !== undefined)}
+      prefetch={canonicalCreate ? false : (prefetch ?? (intent === destination && destination !== undefined))}
+      onClick={event => {
+        onClick?.(event);
+        if (!canonicalCreate || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || (props.target && props.target !== "_self") || props.download !== undefined) return;
+        event.preventDefault();
+        window.location.assign(destination!);
+      }}
       onMouseEnter={event => { onMouseEnter?.(event); warm(); }}
       onFocus={event => { onFocus?.(event); warm(); }}
       onTouchStart={event => { onTouchStart?.(event); warm(); }}

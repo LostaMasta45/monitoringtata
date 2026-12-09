@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
@@ -37,6 +37,7 @@ export function POForm({slug,plants,project,back,query}: {slug:string;plants:Pla
   const [confirm,setConfirm]=useState<ProjectInput>();
   const [leave,setLeave]=useState<string>();
   const [conflict,setConflict]=useState(false);
+  const committedNavigation=useRef(false);
   const { register, handleSubmit, control, setValue, setError, formState:{errors,isDirty} }=useForm<ProjectInput>({
     resolver:zodResolver(projectInput), defaultValues:defaults(project),
   });
@@ -47,7 +48,7 @@ export function POForm({slug,plants,project,back,query}: {slug:string;plants:Pla
   const detail=(value:string)=>"/w/"+slug+"/projects/"+value+query;
 
   useEffect(()=>{
-    const guard=(e:BeforeUnloadEvent)=>{if(dirty){e.preventDefault();}};
+    const guard=(e:BeforeUnloadEvent)=>{if(dirty&&!committedNavigation.current){e.preventDefault();}};
     const linkGuard=(event:MouseEvent)=>{
       if(!dirty || event.defaultPrevented || event.button!==0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
       const anchor=event.target instanceof Element ? event.target.closest("a[href]") : null;
@@ -95,8 +96,9 @@ export function POForm({slug,plants,project,back,query}: {slug:string;plants:Pla
     setSaved(current);
     if (!Object.keys(outstanding).length) {
       toast.success("PO tersimpan");
-      router.push(detail(ready.id));
-      router.refresh();
+      // Finish the edit and intercepted drawer routes in one canonical navigation.
+      committedNavigation.current=true;
+      window.location.replace(detail(ready.id));
     }
   }
   async function submit(values:ProjectInput) {
