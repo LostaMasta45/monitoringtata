@@ -342,7 +342,7 @@ export function ComingSoonHero({ fontClassName }: ComingSoonHeroProps) {
           </ul>
 
           <div className={styles.side}>
-            <Link href={process.env.NODE_ENV === "production" ? "https://app.tatabersama.web.id/login" : "/login"}>Login Admin</Link>
+            <Link href="/login">Login Admin</Link>
             <Link className={styles.cta} href="/progress">
               Portal Progres
             </Link>

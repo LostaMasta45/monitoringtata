@@ -1,6 +1,7 @@
 ﻿import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { appOrigin, configured } from "@/lib/access";
+import { appOrigin, siteOrigin, configured } from "@/lib/access";
+import { sessionCookieScope } from "@/lib/supabase/cookie-options";
 import { safeNext } from "@/lib/domain";
 
 export async function GET(request: NextRequest) {
@@ -9,7 +10,7 @@ export async function GET(request: NextRequest) {
   const token = input.get("token_hash");
   const type = input.get("type");
   const flow = input.get("flow");
-  const origin = configured() ? appOrigin() : request.nextUrl.origin;
+  const origin = configured() ? siteOrigin() : request.nextUrl.origin;
   if (!configured()) return NextResponse.redirect(new URL("/login?error=1", origin));
   const db = await createClient();
   const response =
@@ -36,9 +37,11 @@ export async function GET(request: NextRequest) {
       setDashboardIntro = path.startsWith("/w/");
     }
   }
-  const redirectResponse = NextResponse.redirect(new URL(path, origin));
+  const destinationOrigin = setDashboardIntro ? appOrigin() : origin;
+  const redirectResponse = NextResponse.redirect(new URL(path, destinationOrigin));
   if (setDashboardIntro) {
     redirectResponse.cookies.set("ajm_dashboard_intro", "1", {
+      ...sessionCookieScope(request.nextUrl.hostname),
       path: "/",
       maxAge: 60,
       sameSite: "lax",

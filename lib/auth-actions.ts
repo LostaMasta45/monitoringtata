@@ -3,7 +3,8 @@
 import { redirect } from "next/navigation";
 import { cookies, headers } from "next/headers";
 import { z } from "zod";
-import { appOrigin, configured, limit } from "@/lib/access";
+import { appOrigin, siteOrigin, configured, limit } from "@/lib/access";
+import { sessionCookieScope } from "@/lib/supabase/cookie-options";
 import { safeNext } from "@/lib/domain";
 import { createClient } from "@/lib/supabase/server";
 
@@ -28,7 +29,7 @@ export async function submitAuth(_state: AuthState, form: FormData): Promise<Aut
       return { message: "Terlalu banyak permintaan. Coba lagi nanti." };
     }
     if (mode.data === "recover") {
-      const callback = new URL("/auth/callback", appOrigin());
+      const callback = new URL("/auth/callback", siteOrigin());
       callback.searchParams.set("flow", "recovery");
       callback.searchParams.set("next", safeNext(form.get("next")));
       const { error } = await db.auth.resetPasswordForEmail(address.data!, { redirectTo: callback.toString() });
@@ -56,16 +57,17 @@ export async function submitAuth(_state: AuthState, form: FormData): Promise<Aut
 
   const cookieStore = await cookies();
   cookieStore.set("ajm_dashboard_intro", "1", {
+    ...sessionCookieScope((await headers()).get("host") ?? ""),
     path: "/",
     maxAge: 60,
     sameSite: "lax",
     httpOnly: false,
   });
 
-  redirect(destination);
+  redirect(new URL(destination, appOrigin()).toString());
 }
 
 export async function logout() {
   if (configured()) await (await createClient()).auth.signOut({ scope: "local" });
-  redirect("/login");
+  redirect(new URL("/login", siteOrigin()).toString());
 }

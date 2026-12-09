@@ -97,7 +97,7 @@ export async function pageMember(slug: string, path: string, admin = false) {
     return await member(slug, admin);
   } catch (error) {
     if (error instanceof AccessError) {
-      if (error.code === "UNAUTHENTICATED") redirect("/login?next=" + encodeURIComponent(path));
+      if (error.code === "UNAUTHENTICATED") redirect(new URL("/login?next=" + encodeURIComponent(path), siteOrigin()).toString());
       if (error.code === "FORBIDDEN") redirect("/access-denied");
       if (error.code === "NOT_FOUND") notFound();
     }
@@ -178,6 +178,12 @@ export function appOrigin() {
   const url = process.env.APP_URL;
   if (!url) throw new AccessError("UNAVAILABLE");
   return new URL(url).origin;
+}
+
+export function siteOrigin() {
+  const url = new URL(appOrigin());
+  if (url.hostname === "app.tatabersama.web.id") url.hostname = "tatabersama.web.id";
+  return url.origin;
 }
 
 export async function limit(bucket: string, subject: string, ceiling: number) {

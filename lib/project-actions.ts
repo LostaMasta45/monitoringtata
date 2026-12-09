@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
-import { appOrigin, dbFailure, fail, handleError, limit, member, privilegedClient } from "@/lib/access";
+import { siteOrigin, dbFailure, fail, handleError, limit, member, privilegedClient } from "@/lib/access";
 import { progress, projectInput, role, stageInput, uuid, version, type Result } from "@/lib/domain";
 
 const envelope = z.discriminatedUnion("operation", [
@@ -66,7 +66,7 @@ export async function inviteMember(slug: string, input: unknown): Promise<Result
     }
     const wasExisting = Boolean(userId);
     if (!confirmed) {
-      const callback = new URL("/auth/callback", appOrigin());
+      const callback = new URL("/auth/callback", siteOrigin());
       callback.searchParams.set("flow", "invite");
       callback.searchParams.set("next", "/w/" + slug + (desired === "admin" ? "/overview" : "/viewer"));
       const invited = await service.auth.admin.inviteUserByEmail(email, { redirectTo: callback.toString() });

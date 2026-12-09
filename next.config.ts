@@ -12,11 +12,15 @@ const nextConfig: NextConfig = {
       has: [{ type: "host", value: "app.tatabersama.web.id" }],
       destination: "/w/ajm/overview",
       permanent: false,
-    }, ...["tatabersama.web.id", "www.tatabersama.web.id"].flatMap(host => [
+    }, ...["/login", "/cobalogin2", "/reset-password", "/auth/:path*", "/progress/:path*", "/cobaprogress2/:path*"].map(source => ({
+      source,
+      destination: `https://tatabersama.web.id${source}`,
+      has: [{ type: "host" as const, value: "app.tatabersama.web.id" }],
+      permanent: false,
+    })), ...["tatabersama.web.id", "www.tatabersama.web.id"].flatMap(host => [
       { source: "/w/:path*", destination: "https://app.tatabersama.web.id/w/:path*" },
-      { source: "/login", destination: "https://app.tatabersama.web.id/login" },
-      { source: "/reset-password", destination: "https://app.tatabersama.web.id/reset-password" },
-      { source: "/auth/callback", destination: "https://app.tatabersama.web.id/auth/callback" },
+      { source: "/cobaadmin/:path*", destination: "https://app.tatabersama.web.id/cobaadmin/:path*" },
+      { source: "/cobaadmin2/:path*", destination: "https://app.tatabersama.web.id/cobaadmin2/:path*" },
       { source: "/access-denied", destination: "https://app.tatabersama.web.id/access-denied" },
     ].map(route => ({
       ...route,
@@ -35,6 +39,10 @@ const nextConfig: NextConfig = {
       {source:"/:path*",headers:common},
       {source:"/w/:path*",headers:[{key:"Cache-Control",value:"private, no-store"}]},
       {source:"/cobaadmin2/:path*",headers:[{key:"Cache-Control",value:"private, no-store"}]},
+      ...["/login", "/cobalogin2", "/reset-password", "/auth/:path*"].map(source => ({
+        source,
+        headers: [{ key: "Cache-Control", value: "private, no-store" }],
+      })),
     ];
   },
 };
