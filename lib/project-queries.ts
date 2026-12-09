@@ -44,14 +44,14 @@ export const activitySchema = z.object({
 export type ActivityItem = z.infer<typeof activitySchema>;
 
 export async function projectDetail(m: Member, id: string, activityPage: number) {
-  const result = await m.db.rpc("project_detail", { target: m.workspace.id, project_id: id });
-  if (result.error) throw new Error("Detail PO tidak dapat dimuat.");
-  if (!result.data) return null;
-  const project = projectSchema.parse(result.data);
-  const [docs, activity] = await Promise.all([
+  const [result, docs, activity] = await Promise.all([
+    m.db.rpc("project_detail", { target: m.workspace.id, project_id: id }),
     m.db.from("project_documents").select("kind,original_name,content_type,uploaded_at,size_bytes").eq("workspace_id", m.workspace.id).eq("project_id", id),
     m.db.rpc("project_activity", { target: m.workspace.id, project_id: id, page_number: activityPage }),
   ]);
+  if (result.error) throw new Error("Detail PO tidak dapat dimuat.");
+  if (!result.data) return null;
+  const project = projectSchema.parse(result.data);
   if (docs.error || activity.error) throw new Error("Dokumen atau aktivitas tidak dapat dimuat.");
   return { project, documents: z.array(documentSchema).parse(docs.data), activity: z.array(activitySchema).parse(activity.data) };
 }
