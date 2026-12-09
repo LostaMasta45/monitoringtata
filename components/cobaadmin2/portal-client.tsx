@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { updatePublicSettings } from "@/lib/project-actions";
 import { useOnline } from "@/components/workspace-sync";
 import { formatDate, type Project } from "@/lib/domain-display";
-import { compactRupiah, projectStatusMeta } from "./format";
+import { fullRupiah, projectStatusMeta } from "./format";
 
 export function V2PortalView({
   slug,
@@ -299,8 +299,8 @@ export function V2PortalView({
                       <div className="mt-2 flex items-center justify-between text-[10.5px]" style={{ color: "var(--v2-ink3)" }}>
                         <span>Target {formatDate(p.deadline_date)}</span>
                         {state.public_show_finance && (
-                          <span className="v2-num font-semibold" style={{ color: "var(--v2-ink2)" }}>
-                            {compactRupiah(p.po_value)}
+                          <span className="v2-money v2-num font-semibold" style={{ color: "var(--v2-ink2)" }}>
+                            {fullRupiah(p.po_value)}
                           </span>
                         )}
                       </div>

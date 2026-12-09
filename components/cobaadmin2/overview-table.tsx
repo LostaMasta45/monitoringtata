@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { formatDate, rupiah, urlFilters, type Project, type Search as QuerySearch } from "@/lib/domain-display";
 import { cn } from "@/lib/utils";
-import { compactRupiah, plantTag, projectStatusMeta } from "./format";
+import { fullRupiah, plantTag, projectStatusMeta } from "./format";
 
 export function V2OverviewTable({
   rows,
@@ -128,8 +128,8 @@ export function V2OverviewTable({
                 </p>
 
                 <div className="mt-2.5 flex items-center justify-between gap-2 pt-2" style={{ borderTop: "1px solid var(--v2-divider)" }}>
-                  <span className="v2-num text-[13.5px] font-bold" style={{ color: "var(--v2-ink)" }}>
-                    {compactRupiah(p.po_value)}
+                  <span className="v2-money v2-num text-[13.5px] font-bold" style={{ color: "var(--v2-ink)" }}>
+                    {fullRupiah(p.po_value)}
                   </span>
                   <span className="inline-flex items-center gap-1 text-[11.5px]">
                     <span
@@ -230,11 +230,11 @@ export function V2OverviewTable({
                     </Link>
 
                     <span
-                      className="v2-num pr-3 text-right text-[13px] font-semibold whitespace-nowrap"
+                      className="v2-money v2-num pr-3 text-right text-[13px] font-semibold"
                       style={{ color: "var(--v2-ink)" }}
                       title={rupiah(p.po_value)}
                     >
-                      {compactRupiah(p.po_value)}
+                      {fullRupiah(p.po_value)}
                     </span>
 
                     <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold" style={{ color: st.textColor }}>

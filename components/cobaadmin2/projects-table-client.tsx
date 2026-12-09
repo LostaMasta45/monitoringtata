@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { formatDate, rupiah, urlFilters, type Filters, type Plant, type ProjectList, type Search as QuerySearch } from "@/lib/domain-display";
 import type { Dashboard } from "@/lib/project-queries";
-import { compactRupiah, projectStatusMeta, stageMeasure } from "./format";
+import { fullRupiah, projectStatusMeta, stageMeasure } from "./format";
 
 export function V2ProjectsTable({
   list,
@@ -217,8 +217,8 @@ export function V2ProjectsTable({
                   className="mt-3 flex items-center justify-between gap-2 pt-2.5"
                   style={{ borderTop: "1px solid var(--v2-divider)" }}
                 >
-                  <span className="v2-num text-[14px] font-bold" style={{ color: "var(--v2-ink)" }}>
-                    {compactRupiah(p.po_value)}
+                  <span className="v2-money v2-num text-[14px] font-bold" style={{ color: "var(--v2-ink)" }}>
+                    {fullRupiah(p.po_value)}
                   </span>
                   <span className="inline-flex items-center gap-1 text-xs">
                     <span
@@ -341,11 +341,11 @@ export function V2ProjectsTable({
                     </div>
 
                     <span
-                      className="v2-num pr-3 text-right text-[13px] font-semibold whitespace-nowrap"
+                      className="v2-money v2-num pr-3 text-right text-[13px] font-semibold"
                       style={{ color: "var(--v2-ink)" }}
                       title={rupiah(p.po_value)}
                     >
-                      {compactRupiah(p.po_value)}
+                      {fullRupiah(p.po_value)}
                     </span>
 
                     <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold" style={{ color: st.textColor }}>

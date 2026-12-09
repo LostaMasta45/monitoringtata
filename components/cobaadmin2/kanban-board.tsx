@@ -32,7 +32,7 @@ import {
   type Search,
   type Stage,
 } from "@/lib/domain-display";
-import { compactRupiah, projectStatusMeta } from "./format";
+import { fullRupiah, projectStatusMeta } from "./format";
 import { cn } from "@/lib/utils";
 
 type Column = { stage: Stage; list: ProjectList };
@@ -175,11 +175,11 @@ function V2KanbanCard({
       {/* Footer: Value + Deadline */}
       <div className="mt-3 flex items-center justify-between gap-2">
         <span
-          className="v2-num whitespace-nowrap text-[13px] font-bold"
+          className="v2-money v2-num text-[13px] font-bold"
           style={{ color: "var(--v2-ink)" }}
           title={rupiah(p.po_value)}
         >
-          {compactRupiah(p.po_value)}
+          {fullRupiah(p.po_value)}
         </span>
         <span
           className="v2-num whitespace-nowrap text-[11px]"
@@ -229,8 +229,8 @@ function V2KanbanColumn({
               {meta.title}
             </h2>
           </div>
-          <p className="v2-num mt-0.5 pl-4 text-[11.5px] font-medium" style={{ color: "var(--v2-ink3)" }}>
-            {compactRupiah(column.list.subtotal)}
+          <p className="v2-money v2-num mt-0.5 pl-4 text-[11.5px] font-medium" style={{ color: "var(--v2-ink3)" }}>
+            {fullRupiah(column.list.subtotal)}
           </p>
         </div>
 

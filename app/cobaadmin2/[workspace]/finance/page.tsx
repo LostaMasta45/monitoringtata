@@ -15,7 +15,7 @@ import { getDashboard, getWorkspaceFilters, listProjects } from "@/lib/project-q
 import { V2CapsuleChart } from "@/components/cobaadmin2/capsule-chart";
 import { V2ScopePills } from "@/components/cobaadmin2/scope-pills";
 import {
-  compactRupiah,
+  fullRupiah,
   formatPct,
   projectStatusMeta,
   ratioNumber,
@@ -111,11 +111,11 @@ export default async function CobaAdmin2Finance({
             </div>
 
             <p
-              className="v2-num mt-2 text-[30px] leading-tight font-bold tracking-[-0.03em] whitespace-nowrap sm:text-[32px]"
+              className="v2-money v2-num mt-2 text-[24px] leading-tight font-bold tracking-[-0.03em] sm:text-[24px]"
               style={{ color: "var(--v2-ink)" }}
               title={rupiah(paid.value)}
             >
-              {compactRupiah(paid.value)}
+              {fullRupiah(paid.value)}
             </p>
 
             <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -161,25 +161,25 @@ export default async function CobaAdmin2Finance({
               </span>
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
+            <div className="v2-amount-strip grid grid-cols-1 gap-2">
               {[
                 {
                   l: "Kontrak",
-                  v: compactRupiah(data.total.value),
+                  v: fullRupiah(data.total.value),
                   full: rupiah(data.total.value),
                   s: `${data.total.count} PO aktif`,
                   tc: "var(--v2-ink3)",
                 },
                 {
                   l: "Tertagih",
-                  v: compactRupiah(billedBig),
+                  v: fullRupiah(billedBig),
                   full: rupiah(billedBig),
                   s: `${billedCount} Invoice`,
                   tc: "var(--v2-accent)",
                 },
                 {
                   l: "Piutang",
-                  v: compactRupiah(invoicing.value),
+                  v: fullRupiah(invoicing.value),
                   full: rupiah(invoicing.value),
                   s: `${invoicing.count} antre`,
                   tc: "var(--v2-warn-txt)",
@@ -194,7 +194,7 @@ export default async function CobaAdmin2Finance({
                     {item.l}
                   </p>
                   <p
-                    className="v2-num mt-1 truncate text-[12.5px] font-bold whitespace-nowrap"
+                    className="v2-money v2-num mt-1 text-[12.5px] font-bold"
                     style={{ color: "var(--v2-ink)" }}
                     title={item.full}
                   >
@@ -248,11 +248,11 @@ export default async function CobaAdmin2Finance({
               </span>
             </div>
             <p
-              className="v2-num my-2 truncate text-[24px] leading-none font-bold whitespace-nowrap sm:text-[26px]"
+              className="v2-money v2-num my-2 text-[24px] leading-none font-bold sm:text-[24px]"
               style={{ color: "var(--v2-ink)" }}
               title={rupiah(invoicing.value)}
             >
-              {compactRupiah(invoicing.value)}
+              {fullRupiah(invoicing.value)}
             </p>
             <div className="flex flex-wrap items-center gap-1.5">
               <span
@@ -283,11 +283,11 @@ export default async function CobaAdmin2Finance({
               </span>
             </div>
             <p
-              className="v2-num my-2 truncate text-[24px] leading-none font-bold whitespace-nowrap sm:text-[26px]"
+              className="v2-money v2-num my-2 text-[24px] leading-none font-bold sm:text-[24px]"
               style={{ color: "var(--v2-ink)" }}
               title={rupiah(bap.value)}
             >
-              {compactRupiah(bap.value)}
+              {fullRupiah(bap.value)}
             </p>
             <div className="flex flex-wrap items-center gap-1.5">
               <span
@@ -318,11 +318,11 @@ export default async function CobaAdmin2Finance({
               </span>
             </div>
             <p
-              className="v2-num my-2 truncate text-[24px] leading-none font-bold whitespace-nowrap sm:text-[26px]"
+              className="v2-money v2-num my-2 text-[24px] leading-none font-bold sm:text-[24px]"
               style={{ color: "var(--v2-ink)" }}
               title={rupiah(running.value)}
             >
-              {compactRupiah(running.value)}
+              {fullRupiah(running.value)}
             </p>
             <div className="flex flex-wrap items-center gap-1.5">
               <span
@@ -376,15 +376,15 @@ export default async function CobaAdmin2Finance({
               />
             </div>
 
-            <div className="mt-3 flex items-baseline justify-between gap-2 text-xs">
-              <span className="truncate">
-                <strong className="v2-num font-bold whitespace-nowrap" style={{ color: "var(--v2-ink)" }}>
-                  {compactRupiah(paidBig)}
+            <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2 text-xs">
+              <span className="min-w-0">
+                <strong className="v2-money v2-num font-bold" style={{ color: "var(--v2-ink)" }}>
+                  {fullRupiah(paidBig)}
                 </strong>{" "}
                 <span style={{ color: "var(--v2-ink3)" }}>cair dari kontrak</span>
               </span>
-              <span className="v2-num shrink-0 font-semibold whitespace-nowrap" style={{ color: "var(--v2-ink)" }}>
-                {compactRupiah(totalBig)}
+              <span className="v2-money v2-num shrink-0 font-semibold" style={{ color: "var(--v2-ink)" }}>
+                {fullRupiah(totalBig)}
               </span>
             </div>
           </section>
@@ -419,17 +419,17 @@ export default async function CobaAdmin2Finance({
 
                     <div className="my-3 min-w-0">
                       <p className="truncate text-[13.5px] font-semibold text-white">{pl.name}</p>
-                      <p className="v2-num mt-0.5 truncate text-[11px] text-white/75">
-                        Sisa {compactRupiah(unpaid > 0n ? unpaid : 0n)}
+                      <p className="v2-money v2-num mt-0.5 text-[11px] text-white/75">
+                        Sisa {fullRupiah(unpaid > 0n ? unpaid : 0n)}
                       </p>
                     </div>
 
                     <div className="flex items-center justify-between gap-1">
                       <span
-                        className="v2-num truncate text-[15px] font-bold whitespace-nowrap text-white"
+                        className="v2-money v2-num text-[15px] font-bold text-white"
                         title={rupiah(pl.paid)}
                       >
-                        {compactRupiah(pl.paid)}
+                        {fullRupiah(pl.paid)}
                       </span>
                       <ArrowUpRight className="size-4 shrink-0 text-white/85" />
                     </div>
@@ -509,11 +509,11 @@ export default async function CobaAdmin2Finance({
                       style={{ borderColor: "var(--v2-divider)" }}
                     >
                       <span
-                        className="v2-num text-[14px] font-bold whitespace-nowrap"
+                        className="v2-money v2-num text-[14px] font-bold"
                         style={{ color: "var(--v2-ink)" }}
                         title={rupiah(p.po_value)}
                       >
-                        {compactRupiah(p.po_value)}
+                        {fullRupiah(p.po_value)}
                       </span>
                       <span className="v2-num text-[11.5px] whitespace-nowrap" style={{ color: "var(--v2-ink3)" }}>
                         {formatDate(stageDate)}
@@ -566,11 +566,11 @@ export default async function CobaAdmin2Finance({
                           </p>
                         </div>
                         <span
-                          className="v2-num pr-3 text-right text-[13px] font-semibold whitespace-nowrap"
+                          className="v2-money v2-num pr-3 text-right text-[13px] font-semibold"
                           style={{ color: "var(--v2-ink)" }}
                           title={rupiah(p.po_value)}
                         >
-                          {compactRupiah(p.po_value)}
+                          {fullRupiah(p.po_value)}
                         </span>
                         <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold" style={{ color: st.textColor }}>
                           <span className="size-1.5 shrink-0 rounded-full" style={{ backgroundColor: st.dotColor }} />

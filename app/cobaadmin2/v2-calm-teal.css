@@ -255,3 +255,36 @@
 .v2-num {
   font-variant-numeric: tabular-nums;
 }
+
+/* Full currency values stay readable instead of being shortened or ellipsized. */
+[data-admin-preview="calm-teal"] .v2-money {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  letter-spacing: -0.025em;
+}
+[data-admin-preview="calm-teal"] td.v2-money {
+  min-width: 164px;
+  white-space: nowrap;
+}
+.v2-amount-strip > a, .v2-amount-strip > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 12px;
+  align-items: center;
+}
+.v2-amount-strip .v2-money {
+  grid-column: 2;
+  grid-row: 1;
+  margin-top: 0;
+  text-align: right;
+}
+.v2-amount-strip > a > p:last-child {
+  grid-column: 2;
+  text-align: right;
+}

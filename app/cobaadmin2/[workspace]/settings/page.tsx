@@ -6,7 +6,7 @@ import { readFilters, role, urlFilters, uuid, type Search } from "@/lib/domain";
 import { getDashboard, getPlants, getProfile } from "@/lib/project-queries";
 import { SettingsActions, ShareWorkspace } from "@/components/settings-actions";
 import { V2ThemeSettingsCard } from "@/components/cobaadmin2/theme-settings-card";
-import { compactRupiah, initialsOf } from "@/components/cobaadmin2/format";
+import { fullRupiah, initialsOf } from "@/components/cobaadmin2/format";
 
 export const metadata = { title: "Pengaturan Workspace" };
 
@@ -241,8 +241,8 @@ export default async function CobaAdmin2Settings({
                     <span className="v2-num text-right text-xs font-medium whitespace-nowrap" style={{ color: "var(--v2-ink2)" }}>
                       {stat?.count ?? 0} PO
                     </span>
-                    <span className="v2-num text-right text-xs font-semibold whitespace-nowrap" style={{ color: "var(--v2-ink)" }}>
-                      {stat ? compactRupiah(stat.value) : "Rp 0"}
+                    <span className="v2-money v2-num text-right text-xs font-semibold" style={{ color: "var(--v2-ink)" }}>
+                      {stat ? fullRupiah(stat.value) : "Rp 0"}
                     </span>
                     <div className="flex justify-end">
                       <span

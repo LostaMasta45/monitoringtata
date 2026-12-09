@@ -17,7 +17,7 @@ import { getDashboard, getWorkspaceFilters, listProjects } from "@/lib/project-q
 import { V2DeferredKanbanBoard } from "@/components/cobaadmin2/deferred-kanban-board";
 import { V2ProjectsTable } from "@/components/cobaadmin2/projects-table-client";
 import { V2ScopePills } from "@/components/cobaadmin2/scope-pills";
-import { compactRupiah, formatPct, stageMeasure } from "@/components/cobaadmin2/format";
+import { fullRupiah, formatPct, stageMeasure } from "@/components/cobaadmin2/format";
 
 export const metadata = { title: "Daftar PO" };
 
@@ -169,8 +169,8 @@ export default async function CobaAdmin2Projects({
                   {dashboard.total.count} PO
                 </p>
                 <div className="mt-2.5 flex items-center gap-2">
-                  <span className="v2-num rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-semibold text-white">
-                    {compactRupiah(dashboard.total.value)}
+                  <span className="v2-money v2-num rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                    {fullRupiah(dashboard.total.value)}
                   </span>
                   <span className="text-[11px] text-white/75">
                     {wsFilters.plants.length} plant
@@ -200,8 +200,8 @@ export default async function CobaAdmin2Projects({
                   {running.count} PO
                 </p>
                 <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                  <span className="v2-num text-xs font-medium" style={{ color: "var(--v2-ink3)" }}>
-                    {compactRupiah(running.value)}
+                  <span className="v2-money v2-num text-xs font-medium" style={{ color: "var(--v2-ink3)" }}>
+                    {fullRupiah(running.value)}
                   </span>
                   {alarmCount > 0 && (
                     <span
@@ -237,8 +237,8 @@ export default async function CobaAdmin2Projects({
                   {invoicing.count} PO
                 </p>
                 <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                  <span className="v2-num text-xs font-medium" style={{ color: "var(--v2-ink3)" }}>
-                    {compactRupiah(invoicing.value)}
+                  <span className="v2-money v2-num text-xs font-medium" style={{ color: "var(--v2-ink3)" }}>
+                    {fullRupiah(invoicing.value)}
                   </span>
                   <span
                     className="rounded-full px-2 py-0.5 text-[10.5px] font-semibold"
@@ -271,8 +271,8 @@ export default async function CobaAdmin2Projects({
                   {paid.count} PO
                 </p>
                 <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                  <span className="v2-num text-xs font-medium" style={{ color: "var(--v2-ink3)" }}>
-                    {compactRupiah(paid.value)}
+                  <span className="v2-money v2-num text-xs font-medium" style={{ color: "var(--v2-ink3)" }}>
+                    {fullRupiah(paid.value)}
                   </span>
                   <span
                     className="v2-num rounded-full px-2 py-0.5 text-[10.5px] font-semibold"
@@ -304,10 +304,10 @@ export default async function CobaAdmin2Projects({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <span
-                className="v2-pill v2-num inline-flex h-9 items-center px-3.5 text-xs font-semibold"
+                className="v2-money v2-pill v2-num inline-flex h-9 items-center px-3.5 text-xs font-semibold"
                 style={{ color: "var(--v2-ink)" }}
               >
-                {boardCount} PO Aktif · {compactRupiah(dashboard.total.value)}
+                {boardCount} PO Aktif · {fullRupiah(dashboard.total.value)}
               </span>
               {m.admin && (
                 <span className="text-xs" style={{ color: "var(--v2-ink3)" }}>

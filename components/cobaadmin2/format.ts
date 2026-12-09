@@ -1,22 +1,9 @@
 import { dayDelta, rupiah, stageLabels, todayWib, type Project, type Stage } from "@/lib/domain-display";
 import type { Dashboard } from "@/lib/project-queries";
 
-export function compactRupiah(value: string | bigint | number): string {
-  const num = typeof value === "bigint" ? Number(value) : Number(value || 0);
-  if (!Number.isFinite(num) || num === 0) return "Rp 0";
-  const abs = Math.abs(num);
-  const sign = num < 0 ? "-" : "";
-  const fmt = (n: number, digits = 2) =>
-    new Intl.NumberFormat("id-ID", {
-      minimumFractionDigits: n % 1 === 0 ? 0 : digits === 1 ? 1 : 0,
-      maximumFractionDigits: digits,
-    }).format(n);
-
-  if (abs >= 1_000_000_000_000) return `${sign}Rp ${fmt(abs / 1_000_000_000_000, 2)} T`;
-  if (abs >= 1_000_000_000) return `${sign}Rp ${fmt(abs / 1_000_000_000, 2)} M`;
-  if (abs >= 1_000_000) return `${sign}Rp ${fmt(abs / 1_000_000, abs >= 100_000_000 ? 0 : 1)} Jt`;
-  if (abs >= 1_000) return `${sign}Rp ${fmt(abs / 1_000, 0)} Rb`;
-  return rupiah(BigInt(Math.round(num)));
+// Preserve integer precision: PO values arrive as decimal strings from Postgres.
+export function fullRupiah(value: string | bigint | number): string {
+  return rupiah(typeof value === "number" ? BigInt(Math.round(value)) : BigInt(value || 0));
 }
 
 export function formatPct(part: string | number | bigint, total: string | number | bigint, decimals = 1): string {

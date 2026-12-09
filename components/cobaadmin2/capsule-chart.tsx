@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { compactRupiah } from "./format";
+import { fullRupiah } from "./format";
 
 export type MonthlyPoint = {
   month: string;
@@ -36,17 +36,7 @@ function niceAxisMax(rawMax: number): number {
 }
 
 function formatAxisVal(v: number): string {
-  if (v <= 0) return "0";
-  if (v >= 1_000_000_000) {
-    const n = v / 1_000_000_000;
-    return `${new Intl.NumberFormat("id-ID", { maximumFractionDigits: 1 }).format(n)}M`;
-  }
-  if (v >= 1_000_000) {
-    const n = v / 1_000_000;
-    return `${new Intl.NumberFormat("id-ID", { maximumFractionDigits: 1 }).format(n)}Jt`;
-  }
-  if (v >= 1_000) return `${Math.round(v / 1_000)}Rb`;
-  return String(Math.round(v));
+  return new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(Math.max(0, v));
 }
 
 export function V2CapsuleChart({
@@ -74,12 +64,16 @@ export function V2CapsuleChart({
           fullMonth: m.month,
           top: Number(m.invoiced || 0),
           bottom: Number(m.paid || 0),
+          topValue: m.invoiced || "0",
+          bottomValue: m.paid || "0",
         }))
       : MONTH_SHORT.slice(0, 8).map((label) => ({
           label,
           fullMonth: label,
           top: 0,
           bottom: 0,
+          topValue: "0",
+          bottomValue: "0",
         }));
 
   const rawMax = Math.max(0, ...display.map((d) => d.top + d.bottom));
@@ -127,7 +121,7 @@ export function V2CapsuleChart({
             {ticks.map((tick, idx) => (
               <div key={idx} className="flex items-center gap-2.5">
                 <span
-                  className="v2-num w-10 shrink-0 text-right text-[10.5px] font-medium whitespace-nowrap"
+                  className="v2-num w-[108px] shrink-0 text-right text-[10px] font-medium whitespace-nowrap"
                   style={{ color: "var(--v2-ink4)" }}
                 >
                   {formatAxisVal(tick)}
@@ -140,7 +134,7 @@ export function V2CapsuleChart({
           {/* Capsules */}
           <div
             className={cn(
-              "relative z-10 ml-12 flex h-full flex-1 items-end gap-2",
+              "relative z-10 ml-[118px] flex h-full flex-1 items-end gap-2",
               fewBars ? "justify-around px-2" : "justify-between",
             )}
           >
@@ -171,10 +165,10 @@ export function V2CapsuleChart({
                     >
                       <div className="font-semibold">{bar.label}</div>
                       <div className="v2-num text-[10.5px] text-teal-300">
-                        {legendTop}: {compactRupiah(bar.top)}
+                        {legendTop}: {fullRupiah(bar.topValue)}
                       </div>
                       <div className="v2-num text-[10.5px] text-slate-300">
-                        {legendBottom}: {compactRupiah(bar.bottom)}
+                        {legendBottom}: {fullRupiah(bar.bottomValue)}
                       </div>
                     </div>
                   )}
