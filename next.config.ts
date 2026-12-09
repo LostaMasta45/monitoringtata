@@ -6,6 +6,14 @@ const nextConfig: NextConfig = {
   // Reuse recently opened & prefetched menus for instant 0ms tab switching;
   // mutations and revision events still invalidate the router cache immediately.
   experimental: { staleTimes: { dynamic: 180, static: 300 } },
+  async redirects() {
+    return [{
+      source: "/",
+      has: [{ type: "host", value: "app.tatabersama.web.id" }],
+      destination: "/w/ajm/overview",
+      permanent: false,
+    }];
+  },
   async headers(){
     const common=[
       {key:"X-Content-Type-Options",value:"nosniff"},

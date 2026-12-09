@@ -1,0 +1,24 @@
+AJM
+
+AJM Monitoring
+
+PO & Project Workspace
+
+
+ANDA DIUNDANG KE AJM.
+
+Admin mengundang Anda untuk bergabung ke workspace AJM Monitoring. Akses proyek dan PO sesuai peran yang diberikan kepada akun Anda.
+
+Mulai dalam dua langkah
+
+Terima undangan, lalu buat kata sandi sendiri. Setelah selesai, Anda dapat masuk ke dashboard AJM.
+
+Terima undangan & buat kata sandi {{ if and .RedirectTo (ne .RedirectTo .SiteURL) }}{{ .RedirectTo }}{{ else }}{{ .SiteURL }}/auth/callback?flow=invite{{ end }}&token_hash={{ .TokenHash }}&type=invite
+
+Tautan undangan bersifat pribadi dan memiliki batas waktu. Jika sudah kedaluwarsa, minta Admin mengirim ulang undangan.
+
+----------------------------------------
+
+Jangan teruskan tautan ini kepada orang lain. Admin AJM tidak memerlukan kata sandi Anda untuk mengatur akses workspace.
+
+AJM Monitoring · Akses workspace proyek

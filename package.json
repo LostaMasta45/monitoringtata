@@ -9,7 +9,8 @@
         "test": "vitest run",
         "import:legacy": "node scripts/import-legacy.mjs",
         "db:setup": "node scripts/setup-supabase-mcp.mjs",
-        "db:migrate": "node scripts/db-migrate.mjs"
+        "db:migrate": "node scripts/db-migrate.mjs",
+        "emails:render": "tsx scripts/render-auth-emails.tsx"
     },
     "dependencies": {
         "@dnd-kit/core": "6.3.1",
@@ -49,8 +50,10 @@
         "eslint": "9.39.5",
         "eslint-config-next": "16.5.1",
         "postcss": "8.5.34",
+        "react-email": "6.11.19",
         "supabase": "3.5.0",
         "tailwindcss": "4.3.5",
+        "tsx": "4.23.15",
         "tw-animate-css": "1.4.0",
         "typescript": "5.9.3",
         "vitest": "5.1.2"

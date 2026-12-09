@@ -21,6 +21,7 @@ export async function GET(request: NextRequest) {
 
   const passwordFlow = flow === "recovery" || flow === "invite" || type === "invite" || type === "recovery";
   let path = passwordFlow ? "/reset-password?error=expired&flow=" + (flow === "invite" || type === "invite" ? "invite" : "recovery") : "/login?error=1";
+  if (passwordFlow) path += "&next=" + encodeURIComponent(safeNext(input.get("next")));
   let setDashboardIntro = false;
   if (response && !response.error) {
     if (flow === "recovery" || flow === "invite" || type === "invite" || type === "recovery") {

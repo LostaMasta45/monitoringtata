@@ -1,0 +1,24 @@
+AJM
+
+AJM Monitoring
+
+PO & Project Workspace
+
+
+BUAT KATA SANDI BARU.
+
+Kami menerima permintaan untuk mengatur ulang kata sandi akun AJM Anda. Buka tautan pribadi di bawah untuk membuat kata sandi baru.
+
+Kata sandi tetap milik Anda
+
+Kata sandi lama tetap berlaku sampai Anda menyimpan kata sandi baru. Kami tidak meminta kata sandi melalui email.
+
+Buat kata sandi baru {{ if and .RedirectTo (ne .RedirectTo .SiteURL) }}{{ .RedirectTo }}{{ else }}{{ .SiteURL }}/auth/callback?flow=recovery{{ end }}&token_hash={{ .TokenHash }}&type=recovery
+
+Jika Anda tidak meminta perubahan ini, abaikan email ini. Akun Anda tidak berubah hanya dengan menerima email.
+
+----------------------------------------
+
+Jangan teruskan tautan ini kepada orang lain. Admin AJM tidak memerlukan kata sandi Anda untuk mengatur akses workspace.
+
+AJM Monitoring · Akses workspace proyek
