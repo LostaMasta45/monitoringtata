@@ -10,7 +10,17 @@ const nextConfig: NextConfig = {
     return [{
       source: "/",
       has: [{ type: "host", value: "app.tatabersama.web.id" }],
-      destination: "/w/ajm/overview",
+      destination: "/cobaadmin2/ajm/overview",
+      permanent: false,
+    }, {
+      source: "/w/:workspace/viewer",
+      has: [{ type: "host", value: "app.tatabersama.web.id" }],
+      destination: "/cobaadmin2/:workspace/portal",
+      permanent: false,
+    }, {
+      source: "/w/:workspace/:path*",
+      has: [{ type: "host", value: "app.tatabersama.web.id" }],
+      destination: "/cobaadmin2/:workspace/:path*",
       permanent: false,
     }];
   },
