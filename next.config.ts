@@ -10,19 +10,19 @@ const nextConfig: NextConfig = {
     return [{
       source: "/",
       has: [{ type: "host", value: "app.tatabersama.web.id" }],
-      destination: "/cobaadmin2/ajm/overview",
+      destination: "/w/ajm/overview",
       permanent: false,
-    }, {
-      source: "/w/:workspace/viewer",
-      has: [{ type: "host", value: "app.tatabersama.web.id" }],
-      destination: "/cobaadmin2/:workspace/portal",
+    }, ...["tatabersama.web.id", "www.tatabersama.web.id"].flatMap(host => [
+      { source: "/w/:path*", destination: "https://app.tatabersama.web.id/w/:path*" },
+      { source: "/login", destination: "https://app.tatabersama.web.id/login" },
+      { source: "/reset-password", destination: "https://app.tatabersama.web.id/reset-password" },
+      { source: "/auth/callback", destination: "https://app.tatabersama.web.id/auth/callback" },
+      { source: "/access-denied", destination: "https://app.tatabersama.web.id/access-denied" },
+    ].map(route => ({
+      ...route,
+      has: [{ type: "host" as const, value: host }],
       permanent: false,
-    }, {
-      source: "/w/:workspace/:path*",
-      has: [{ type: "host", value: "app.tatabersama.web.id" }],
-      destination: "/cobaadmin2/:workspace/:path*",
-      permanent: false,
-    }];
+    })))];
   },
   async headers(){
     const common=[
