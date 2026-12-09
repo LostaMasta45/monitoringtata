@@ -6,7 +6,8 @@ export type AuthEmailProps = { actionUrl?: string };
 export function AuthEmailLayout({ kind, actionUrl }: AuthEmailProps & { kind: "invite" | "recovery" }) {
   const invite = kind === "invite";
   const flow = invite ? "invite" : "recovery";
-  const href = actionUrl ?? `{{ if and .RedirectTo (ne .RedirectTo .SiteURL) }}{{ .RedirectTo }}{{ else }}{{ .SiteURL }}/auth/callback?flow=${flow}{{ end }}&token_hash={{ .TokenHash }}&type=${flow}`;
+  const tokenQuery = `token_hash={{ .TokenHash }}&type=${flow}`;
+  const actionLabel = invite ? "Terima undangan & buat kata sandi" : "Buat kata sandi baru";
   return <Html lang="id">
     <Head><meta name="color-scheme" content="light dark" /><meta name="supported-color-schemes" content="light dark" /><style>{`
       @media(max-width:560px){.email-outer{padding:20px 12px!important}.email-content{padding:28px 24px!important}.email-heading{font-size:25px!important}.email-brand{padding:22px 24px!important}}
@@ -21,7 +22,13 @@ export function AuthEmailLayout({ kind, actionUrl }: AuthEmailProps & { kind: "i
             <Heading className="email-heading" style={s.heading}>{invite ? "Anda diundang ke AJM." : "Buat kata sandi baru."}</Heading>
             <Text className="email-copy" style={s.copy}>{invite ? "Admin mengundang Anda untuk bergabung ke workspace AJM Monitoring. Akses proyek dan PO sesuai peran yang diberikan kepada akun Anda." : "Kami menerima permintaan untuk mengatur ulang kata sandi akun AJM Anda. Buka tautan pribadi di bawah untuk membuat kata sandi baru."}</Text>
             <Section className="email-info" style={s.info}><Text className="email-copy" style={s.infoTitle}>{invite ? "Mulai dalam dua langkah" : "Kata sandi tetap milik Anda"}</Text><Text className="email-secondary" style={s.infoCopy}>{invite ? "Terima undangan, lalu buat kata sandi sendiri. Setelah selesai, Anda dapat masuk ke dashboard AJM." : "Kata sandi lama tetap berlaku sampai Anda menyimpan kata sandi baru. Kami tidak meminta kata sandi melalui email."}</Text></Section>
-            <Button href={href} style={s.button}>{invite ? "Terima undangan & buat kata sandi" : "Buat kata sandi baru"}</Button>
+            {actionUrl ? <Button href={actionUrl} style={s.button}>{actionLabel}</Button> : <>
+              {"{{ if and .RedirectTo (ne .RedirectTo .SiteURL) }}"}
+              <Button href={`{{ .RedirectTo }}&${tokenQuery}`} style={s.button}>{actionLabel}</Button>
+              {"{{ else }}"}
+              <Button href={`{{ .SiteURL }}/auth/callback?flow=${flow}&${tokenQuery}`} style={s.button}>{actionLabel}</Button>
+              {"{{ end }}"}
+            </>}
             <Text className="email-secondary" style={s.note}>{invite ? "Tautan undangan bersifat pribadi dan memiliki batas waktu. Jika sudah kedaluwarsa, minta Admin mengirim ulang undangan." : "Jika Anda tidak meminta perubahan ini, abaikan email ini. Akun Anda tidak berubah hanya dengan menerima email."}</Text>
             <Hr className="email-line" style={s.line} />
             <Text className="email-secondary" style={s.security}>Jangan teruskan tautan ini kepada orang lain. Admin AJM tidak memerlukan kata sandi Anda untuk mengatur akses workspace.</Text>
