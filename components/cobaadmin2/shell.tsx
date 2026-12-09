@@ -344,7 +344,7 @@ export function V2Shell({
         {/* Main Shell Container (Desktop: Figcraft Slim Icon Rail + Top Pill Nav | Mobile: Full-bleed Native Canvas) */}
         <div className="mx-auto flex w-full max-w-[1920px] flex-col px-4 pt-4 pb-28 sm:px-5 lg:px-5 lg:pt-4 lg:pb-8">
           {/* Desktop Top Floating Bar (exact Figcraft / Finezy Calm Teal layout) */}
-          <header className="mb-5 hidden h-12 items-center justify-between gap-4 lg:flex">
+          <header className="mb-5 hidden h-12 items-center justify-between gap-3 xl:gap-4 lg:flex">
             {/* Left: Brand Mark centered over the 48px Slim Icon Rail */}
             <div className="flex shrink-0 items-center gap-2.5">
               <Link
@@ -371,7 +371,7 @@ export function V2Shell({
             {/* Center: Floating Pill Nav (Single-line, clean, full prefetch) */}
             <nav
               aria-label="Navigasi utama"
-              className="v2-pill flex h-12 min-w-0 items-center gap-1 px-1.5"
+              className="v2-pill flex h-12 shrink-0 items-center gap-0.5 px-1.5 xl:gap-1"
             >
               {visibleItems.map((item) => {
                 const active = item.match(pathname, base);
@@ -382,7 +382,7 @@ export function V2Shell({
                     prefetch={true}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "shrink-0 whitespace-nowrap rounded-full px-3.5 py-2 text-[13px] leading-none transition-colors xl:px-4",
+                      "shrink-0 whitespace-nowrap rounded-full px-2.5 py-2 text-[12.5px] leading-none transition-colors xl:px-4 xl:text-[13px]",
                       active
                         ? "v2-dark-btn font-semibold"
                         : "font-medium hover:bg-[var(--v2-tile)]",
@@ -396,8 +396,8 @@ export function V2Shell({
             </nav>
 
             {/* Right: Utility Pill + Profile Pill — flush with Content Right Edge */}
-            <div className="flex shrink-0 items-center gap-2.5">
-              <div className="v2-pill flex h-12 shrink-0 items-center gap-1 px-1.5">
+            <div className="flex shrink-0 items-center gap-2 xl:gap-2.5">
+              <div className="v2-pill flex h-12 shrink-0 items-center gap-0.5 px-1.5 xl:gap-1">
                 <button
                   type="button"
                   onClick={() => setSearchOpen(true)}

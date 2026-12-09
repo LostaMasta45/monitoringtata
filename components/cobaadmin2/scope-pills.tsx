@@ -29,7 +29,7 @@ export function V2ScopePills({
   return (
     <div className="grid w-full grid-cols-2 gap-2.5 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
       {/* Plant Dropdown Pill */}
-      <label className="v2-pill relative inline-flex h-1010 w-full items-center sm:w-auto">
+      <label className="v2-pill relative inline-flex h-10 w-full items-center sm:w-auto">
         <span className="sr-only">Filter Plant</span>
         <select
           aria-label="Filter Plant"
@@ -53,7 +53,7 @@ export function V2ScopePills({
       </label>
 
       {showStatus ? (
-        <label className="v2-pill relative inline-flex h-1010 w-full items-center sm:w-auto">
+        <label className="v2-pill relative inline-flex h-10 w-full items-center sm:w-auto">
           <span className="sr-only">Filter Status Alarm</span>
           <select
             aria-label="Filter Status Alarm"
@@ -73,7 +73,7 @@ export function V2ScopePills({
           />
         </label>
       ) : (
-        <label className="v2-pill relative inline-flex h-1010 w-full items-center sm:w-auto">
+        <label className="v2-pill relative inline-flex h-10 w-full items-center sm:w-auto">
           <span className="sr-only">Filter Tahun</span>
           <select
             aria-label="Filter Tahun"
