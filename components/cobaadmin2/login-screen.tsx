@@ -26,8 +26,8 @@ export function V2LoginScreen({ mode, next, issue, loginPath = "/cobalogin2", pr
       <div className="v2-login-form-wrap">
         <div className="v2-login-icon">{recover ? <Mail size={22} /> : update ? <ShieldCheck size={22} /> : <LockKeyhole size={22} />}</div>
         <span className="v2-eyebrow">RUANG KERJA TIM AJM</span>
-        <h1>{recover ? "Kembali terhubung." : update ? invite ? "Siapkan akses Anda." : "Kata sandi baru." : <>Selamat datang<br />kembali.</>}</h1>
-        <p className="v2-login-intro">{recover ? "Masukkan email akun Anda. Kami akan mengirim tautan untuk membuat kata sandi baru." : update ? invite ? "Undangan sudah diverifikasi. Buat kata sandi sendiri untuk mulai menggunakan ruang kerja AJM." : "Simpan kata sandi baru untuk kembali masuk ke ruang kerja AJM." : "Masuk untuk melanjutkan pekerjaan. Semua PO, progres, dan tindak lanjut ada di sini."}</p>
+        <h1>{recover ? "Kembali terhubung." : update ? invite ? "Siapkan akses Anda." : "Kata sandi baru." : <><span className="v2-login-desktop-title">Selamat datang<br />kembali.</span><span className="v2-login-mobile-title">Selamat datang.</span></>}</h1>
+        <p className="v2-login-intro">{recover ? "Masukkan email untuk menerima tautan pemulihan." : update ? invite ? "Buat kata sandi untuk mengaktifkan akun Anda." : "Buat kata sandi baru untuk akun Anda." : "Kelola PO dan progres proyek Anda."}</p>
         {update && email && <div className="v2-login-verified"><Mail size={15} /><span>{email}</span><Check size={15} aria-label="Email terverifikasi" /></div>}
         <form action={action} className="v2-login-form" key={mode}>
           <input type="hidden" name="mode" value={mode} /><input type="hidden" name="next" value={next} />
