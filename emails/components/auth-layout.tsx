@@ -10,11 +10,11 @@ export function AuthEmailLayout({ kind, actionUrl }: AuthEmailProps & { kind: "i
   const actionLabel = invite ? "Terima undangan & buat kata sandi" : "Buat kata sandi baru";
   return <Html lang="id">
     <Head><meta name="color-scheme" content="light dark" /><meta name="supported-color-schemes" content="light dark" /><style>{`
-      @media(max-width:560px){.email-outer{padding:20px 12px!important}.email-content{padding:28px 24px!important}.email-heading{font-size:25px!important}.email-brand{padding:22px 24px!important}}
+      @media(max-width:560px){.email-outer>tbody>tr>td{padding:20px 12px!important}.email-content>tbody>tr>td{padding:28px 24px!important}.email-heading{font-size:25px!important}.email-brand>tbody>tr>td{padding:22px 24px!important}}
       @media(prefers-color-scheme:dark){.email-body,.email-body>table{background:#121619!important}.email-card{background:#1C2227!important;border-color:#35414B!important}.email-copy,.email-heading{color:#E7EBEE!important}.email-secondary,.email-footer{color:#A7B2BB!important}.email-info{background:#252D34!important;border-color:#35414B!important}.email-line{border-color:#35414B!important}}
     `}</style></Head>
     <Preview>{invite ? "Undangan akses AJM Monitoring. Buat kata sandi untuk mulai menggunakan akun Anda." : "Buat kata sandi baru untuk akun AJM melalui tautan pribadi Anda."}</Preview>
-    <Body className="email-body" style={s.body}>
+    <Body lang="id" className="email-body" style={s.body}>
       <Section className="email-outer" style={{ padding: "40px 16px" }}>
         <Container className="email-card" style={s.container}>
           <Section className="email-brand" style={s.brand}><Row><Column style={{ width: 52 }}><Text style={s.mark}>AJM</Text></Column><Column><Text style={s.brandName}>AJM Monitoring</Text><Text style={s.brandDescription}>PO &amp; Project Workspace</Text></Column></Row></Section>
