@@ -5,6 +5,7 @@ import { formatDate, readFilters, urlFilters, type Search } from "@/lib/domain";
 import { getDashboard, getWorkspaceFilters, listProjects } from "@/lib/project-queries";
 import { QuickProgress } from "@/components/quick-progress";
 import { V2ScopePills } from "@/components/cobaadmin2/scope-pills";
+import { V3AnimatedArc, V3AnimatedBar, V3NumberCounter } from "@/components/cobaadmin3/motion-kit";
 import {
   formatPct,
   plantTag,
@@ -134,7 +135,7 @@ export default async function CobaAdmin3Operations({
                 Kepatuhan Target SLA
               </span>
               <p className="v2-num mt-1 text-[30px] leading-none font-bold tracking-[-0.03em]" style={{ color: "var(--v3-hero-ink)" }}>
-                {slaPct}
+                <V3NumberCounter value={slaNum} initialText={slaPct} suffix="%" decimals={slaPct.includes(",") ? 1 : 0} />
               </p>
               <p className="mt-1 text-xs" style={{ color: "var(--v3-hero-muted)" }}>
                 {safeCount} dari {runningTotal} PO tepat waktu
@@ -179,18 +180,16 @@ export default async function CobaAdmin3Operations({
                   strokeWidth="10"
                   strokeLinecap="round"
                 />
-                <path
+                <V3AnimatedArc
                   d="M 8 64 A 52 52 0 0 1 112 64"
-                  fill="none"
+                  circumference={arcCircumference}
+                  percent={slaNum}
                   stroke="var(--v2-accent)"
-                  strokeWidth="10"
-                  strokeLinecap="round"
-                  strokeDasharray={arcCircumference}
-                  strokeDashoffset={arcCircumference * (1 - slaNum / 100)}
+                  strokeWidth={10}
                 />
               </svg>
               <span className="v2-num absolute bottom-1 text-[13px] font-bold" style={{ color: "var(--v2-accent-soft-txt)" }}>
-                {data.runningAverage ?? 0}%
+                <V3NumberCounter value={data.runningAverage ?? 0} initialText={`${data.runningAverage ?? 0}%`} suffix="%" delay={0.1} />
               </span>
             </div>
           </div>
@@ -235,7 +234,9 @@ export default async function CobaAdmin3Operations({
                 </span>
               </div>
               <div>
-                <p className="v2-num text-[22px] leading-none font-bold">{alarms.totalCount} PO</p>
+                <p className="v2-num text-[22px] leading-none font-bold">
+                  <V3NumberCounter value={alarms.totalCount} initialText={`${alarms.totalCount} PO`} suffix=" PO" delay={0.08} />
+                </p>
                 <p className="v3-bento-sub mt-1 text-[10.5px] font-medium">Lihat semua →</p>
               </div>
             </Link>
@@ -295,7 +296,7 @@ export default async function CobaAdmin3Operations({
                 className="v2-num mt-2 text-[32px] leading-tight font-bold tracking-[-0.03em] whitespace-nowrap"
                 style={{ color: "var(--v2-ink)" }}
               >
-                {slaPct}
+                <V3NumberCounter value={slaNum} initialText={slaPct} suffix="%" decimals={slaPct.includes(",") ? 1 : 0} />
               </p>
               <p className="mt-1 text-xs" style={{ color: "var(--v2-ink3)" }}>
                 {safeCount} dari {runningTotal} PO berjalan tepat waktu
@@ -386,7 +387,9 @@ export default async function CobaAdmin3Operations({
                 </span>
               </div>
               <p className="v2-num my-2 text-[28px] leading-none font-bold whitespace-nowrap text-white sm:text-[30px]">
-                {data.runningAverage === null ? "—" : `${data.runningAverage}%`}
+                {data.runningAverage === null ? "—" : (
+                  <V3NumberCounter value={data.runningAverage} initialText={`${data.runningAverage}%`} suffix="%" delay={0.05} />
+                )}
               </p>
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="v2-num shrink-0 whitespace-nowrap rounded-full bg-white/20 px-2 py-0.5 text-[10.5px] font-semibold text-white">
@@ -483,7 +486,7 @@ export default async function CobaAdmin3Operations({
             </div>
 
             <div className="mt-5 flex flex-1 flex-col justify-between gap-4">
-              {plantBars.map((pl) => (
+              {plantBars.map((pl, idx) => (
                 <Link
                   key={pl.id}
                   href={`${base}/projects${urlFilters(raw, { plant: pl.id })}`}
@@ -497,21 +500,19 @@ export default async function CobaAdmin3Operations({
                       {pl.name}
                     </span>
                     <span className="v2-num shrink-0 text-[13.5px] font-bold whitespace-nowrap" style={{ color: "var(--v2-ink)" }}>
-                      {pl.pct}%
+                      <V3NumberCounter value={pl.pct} initialText={`${pl.pct}%`} suffix="%" delay={idx * 0.06} />
                     </span>
                   </div>
                   <p className="mt-0.5 truncate text-[11px]" style={{ color: "var(--v2-ink3)" }}>
                     {pl.meta}
                   </p>
-                  <div
-                    className="mt-2 h-2 w-full overflow-hidden rounded-full"
-                    style={{ backgroundColor: "var(--v2-tile-deep)" }}
-                  >
-                    <div
-                      className="h-full rounded-full transition-all"
-                      style={{ width: `${Math.max(pl.pct > 0 ? 4 : 0, pl.pct)}%`, backgroundColor: pl.color }}
-                    />
-                  </div>
+                  <V3AnimatedBar
+                    percent={pl.pct}
+                    delay={idx * 0.07}
+                    trackClassName="mt-2 h-2"
+                    trackStyle={{ backgroundColor: "var(--v2-tile-deep)" }}
+                    barStyle={{ backgroundColor: pl.color }}
+                  />
                 </Link>
               ))}
               {plantBars.length === 0 && (
@@ -578,15 +579,13 @@ export default async function CobaAdmin3Operations({
                         {p.plant_name} · Progres {p.progress}%
                       </p>
                       <div className="mt-3 flex items-center gap-3">
-                        <div
-                          className="h-1.5 flex-1 overflow-hidden rounded-full"
-                          style={{ backgroundColor: "var(--v2-tile-deep)" }}
-                        >
-                          <div
-                            className="h-full rounded-full"
-                            style={{ width: `${ratioNumber(p.progress, 100)}%`, backgroundColor: st.barColor }}
-                          />
-                        </div>
+                        <V3AnimatedBar
+                          percent={ratioNumber(p.progress, 100)}
+                          minVisiblePercent={2}
+                          trackClassName="h-1.5 flex-1"
+                          trackStyle={{ backgroundColor: "var(--v2-tile-deep)" }}
+                          barStyle={{ backgroundColor: st.barColor }}
+                        />
                         <span className="shrink-0 whitespace-nowrap text-[11px] font-semibold" style={{ color: "var(--v2-accent)" }}>
                           Tindak lanjuti
                         </span>

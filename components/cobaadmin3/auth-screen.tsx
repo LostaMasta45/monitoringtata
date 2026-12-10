@@ -106,7 +106,7 @@ export function V3AuthScreen({
               <p className="text-[14px] leading-tight font-bold tracking-[-0.02em] text-white">
                 AJM <span className="font-normal text-white/75">Monitoring</span>
               </p>
-              <p className="text-[9.5px] font-semibold tracking-[0.14em] text-teal-300 uppercase">
+              <p className="text-[9.5px] font-semibold tracking-[0.14em] text-teal-100 uppercase">
                 Project Workspace
               </p>
             </div>
@@ -117,7 +117,7 @@ export function V3AuthScreen({
         </div>
 
         <div className="mt-6">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-semibold tracking-[0.1em] text-teal-200 uppercase">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/12 px-3 py-1 text-[10px] font-semibold tracking-[0.1em] text-teal-50 uppercase">
             {recover ? (
               <Mail className="size-3" />
             ) : update ? (
@@ -130,7 +130,7 @@ export function V3AuthScreen({
           <h1 className="mt-3 text-[26px] leading-tight font-bold tracking-[-0.03em] text-white">
             {heading}
           </h1>
-          <p className="mt-1.5 text-[13px] leading-relaxed text-white/75">{subtitle}</p>
+          <p className="mt-1.5 text-[13px] leading-relaxed text-white/90">{subtitle}</p>
         </div>
       </header>
 
@@ -172,7 +172,7 @@ export function V3AuthScreen({
               )}
             </div>
             <p
-              className="text-[11px] font-semibold tracking-[0.12em] uppercase"
+              className="text-xs font-semibold tracking-[0.12em] uppercase"
               style={{ color: "var(--v2-accent)" }}
             >
               {badgeText}
@@ -207,7 +207,7 @@ export function V3AuthScreen({
 
           {previewOnly && (
             <div
-              className="mt-3 rounded-2xl px-3.5 py-2.5 text-[11.5px] leading-relaxed"
+              className="mt-3 rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed"
               style={{ backgroundColor: "var(--v2-warn-bg)", color: "var(--v2-warn-txt)" }}
             >
               Mode pratinjau desain aktivasi undangan. Untuk menyimpan kata sandi sungguhan, buka halaman ini lewat tautan undangan email resmi.
@@ -294,7 +294,7 @@ export function V3AuthScreen({
                         />
                       ))}
                     </div>
-                    <div className="flex items-center justify-between text-[11px]">
+                    <div className="flex items-center justify-between text-xs">
                       <span style={{ color: "var(--v2-ink3)" }}>
                         Minimal 8 karakter, kombinasi huruf &amp; angka.
                       </span>
@@ -332,7 +332,7 @@ export function V3AuthScreen({
                 />
                 <p
                   id="v3-password-match"
-                  className="text-[11.5px] font-medium"
+                  className="text-xs font-medium"
                   aria-live="polite"
                   style={{
                     color: !confirmation
@@ -395,7 +395,7 @@ export function V3AuthScreen({
 
           {/* Security Footer Box */}
           <div
-            className="v2-tile mt-5 flex items-start gap-2.5 p-3.5 text-[11.5px] leading-relaxed"
+            className="v2-tile mt-5 flex items-start gap-2.5 p-3.5 text-xs leading-relaxed"
             style={{ color: "var(--v2-ink3)" }}
           >
             <ShieldCheck className="mt-0.5 size-4 shrink-0" style={{ color: "var(--v2-accent)" }} />
@@ -425,7 +425,7 @@ export function V3AuthScreen({
         </div>
 
         <footer
-          className="mt-8 hidden items-center justify-between text-[11.5px] lg:flex"
+          className="mt-8 hidden items-center justify-between text-xs lg:flex"
           style={{ color: "var(--v2-ink4)" }}
         >
           <span>AJM Monitoring</span>
@@ -443,7 +443,7 @@ export function V3AuthScreen({
           }}
         >
           <div className="flex items-center justify-between gap-4">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-[11px] font-semibold tracking-wide text-teal-200">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-teal-200">
               <Sparkles className="size-3.5" />
               {update && invite ? "Undangan Admin Terverifikasi" : "Satu Ruang Kerja Terpadu"}
             </span>

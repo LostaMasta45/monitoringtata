@@ -1,10 +1,14 @@
 ﻿"use client";
 
+import dynamic from "next/dynamic";
 import { ThemeProvider, useTheme } from "next-themes";
 import { Moon, Sun } from "lucide-react";
-import { Toaster } from "sonner";
 import { Button } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/tooltip";
+
+const Toaster = dynamic(() => import("sonner").then((m) => m.Toaster), {
+  ssr: false,
+});
 
 function Notifications() {
   const { resolvedTheme } = useTheme();

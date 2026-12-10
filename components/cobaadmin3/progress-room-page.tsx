@@ -20,7 +20,8 @@ import {
 import { PublicProgressState } from "@/components/public-progress-state";
 import { V3ProgressShell } from "@/components/cobaadmin3/progress-shell";
 import { V2ScopePills } from "@/components/cobaadmin2/scope-pills";
-import { V2CapsuleChart } from "@/components/cobaadmin2/capsule-chart";
+import { V3CapsuleChart } from "@/components/cobaadmin3/capsule-chart";
+import { V3AnimatedArc, V3AnimatedBar, V3NumberCounter } from "@/components/cobaadmin3/motion-kit";
 import { V2PublicProjectsTable } from "@/components/cobaadmin2/public-projects-table";
 import {
   fullRupiah,
@@ -82,7 +83,7 @@ export async function V3ProgressRoomPage({
         {/* MOBILE CURVED OBSIDIAN HERO (< md) — M4 Beranda */}
         <section className="v3-curved-header v3-blueprint-grid px-4 pt-3 pb-10 md:hidden">
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-semibold tracking-[0.12em] text-teal-200 uppercase">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/12 px-3 py-1 text-[10px] font-semibold tracking-[0.12em] text-teal-50 uppercase">
               <span className="size-1.5 rounded-full bg-teal-300" />
               Portal Pemantauan Proyek
             </span>
@@ -121,21 +122,20 @@ export async function V3ProgressRoomPage({
             <div className="relative grid size-26 shrink-0 place-items-center text-teal-300">
               <svg viewBox="0 0 180 180" className="size-26" fill="none" aria-hidden="true">
                 <circle cx="90" cy="90" r="73" stroke="currentColor" strokeOpacity="0.16" strokeWidth="9" />
-                <circle
-                  cx="90"
-                  cy="90"
-                  r="73"
+                <V3AnimatedArc
+                  cx={90}
+                  cy={90}
+                  r={73}
+                  circumference={circumference}
+                  percent={progress ?? 0}
                   stroke="currentColor"
-                  strokeWidth="9"
-                  strokeLinecap="round"
-                  strokeDasharray={circumference}
-                  strokeDashoffset={circumference * (1 - (progress ?? 0) / 100)}
+                  strokeWidth={9}
                   transform="rotate(-90 90 90)"
                 />
               </svg>
               <div className="absolute text-center">
                 <strong className="v2-num block text-[22px] leading-none font-bold text-white">
-                  {progress === null ? "—" : `${progress}%`}
+                  {progress === null ? "—" : <V3NumberCounter value={progress} initialText={`${progress}%`} suffix="%" />}
                 </strong>
                 <span className="mt-0.5 block text-[8.5px] font-semibold tracking-wider text-white/60 uppercase">
                   Progres
@@ -251,15 +251,14 @@ export async function V3ProgressRoomPage({
                 <div className="relative grid size-44 shrink-0 place-items-center text-teal-300">
                   <svg viewBox="0 0 180 180" className="size-44" fill="none" aria-hidden="true">
                     <circle cx="90" cy="90" r="73" stroke="currentColor" strokeOpacity="0.14" strokeWidth="8" />
-                    <circle
-                      cx="90"
-                      cy="90"
-                      r="73"
+                    <V3AnimatedArc
+                      cx={90}
+                      cy={90}
+                      r={73}
+                      circumference={circumference}
+                      percent={progress ?? 0}
                       stroke="currentColor"
-                      strokeWidth="8"
-                      strokeLinecap="round"
-                      strokeDasharray={circumference}
-                      strokeDashoffset={circumference * (1 - (progress ?? 0) / 100)}
+                      strokeWidth={8}
                       transform="rotate(-90 90 90)"
                     />
                     <path d="M90 3V9M177 90H171M90 177V171M3 90H9" stroke="currentColor" strokeOpacity="0.35" />
@@ -367,7 +366,7 @@ export async function V3ProgressRoomPage({
                         ? `${dashboard.critical.count} PO melewati target`
                         : "Tidak ada PO melewati target"}
                     </strong>
-                    <span className="block truncate text-[11px] opacity-85">
+                    <span className="block truncate text-[11px]">
                       {dashboard.critical.count
                         ? "Lihat pekerjaan yang perlu ditindaklanjuti"
                         : "Tetap pantau jadwal penyelesaian"}
@@ -522,15 +521,13 @@ export async function V3ProgressRoomPage({
                           {p.progress}%
                         </strong>
                       </div>
-                      <div
-                        className="mt-1.5 h-2 w-full overflow-hidden rounded-full"
-                        style={{ backgroundColor: "var(--v2-tile-deep)" }}
-                      >
-                        <div
-                          className="h-full rounded-full"
-                          style={{ width: `${p.progress}%`, backgroundColor: status.barColor }}
-                        />
-                      </div>
+                      <V3AnimatedBar
+                        percent={p.progress}
+                        minVisiblePercent={2}
+                        trackClassName="mt-1.5 h-2"
+                        trackStyle={{ backgroundColor: "var(--v2-tile-deep)" }}
+                        barStyle={{ backgroundColor: status.barColor }}
+                      />
 
                       <div
                         className="mt-4 flex items-center justify-between gap-2 border-t pt-3"
@@ -677,7 +674,7 @@ export async function V3ProgressRoomPage({
                 </div>
                 <CheckCheck className="size-5" style={{ color: "var(--v2-accent)" }} />
               </div>
-              <V2CapsuleChart
+              <V3CapsuleChart
                 title="Invoice & pembayaran"
                 subtitle={
                   filters.year

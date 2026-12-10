@@ -1,9 +1,10 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import NextLink from "next/link";
 import { WorkspaceLink as Link } from "@/components/workspace-link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import {
   Bell,
@@ -152,11 +153,23 @@ export function V3Shell({
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [mounted, setMounted] = useState(false);
+  const [prefetchReady, setPrefetchReady] = useState(false);
+  const [pendingPath, setPendingPath] = useState<string | null>(null);
+  // One-shot post-login intro latch: plays strictly once after login, never on menu switches.
+  const [introActive, setIntroActive] = useState(showPostLoginIntro);
+  const handleIntroComplete = useCallback(() => setIntroActive(false), []);
 
   const route = useAdminPreviewPath();
   const prefix = useAdminRoutePrefix();
   const base = `${prefix}/${slug}`;
   const isPrimary = base.startsWith("/w/");
+
+  // Clear optimistic tab highlight once real pathname arrives
+  useEffect(() => {
+    setPendingPath(null);
+  }, [pathname]);
+
+  const effectivePath = pendingPath ?? pathname;
 
   const viewerItems = NAV_ITEMS.filter((i) => i.key === "portal").map((item) =>
     isPrimary
@@ -174,8 +187,9 @@ export function V3Shell({
   const mobileBarItems = admin ? NAV_ITEMS.filter((i) => i.inMobileBar) : viewerItems;
   const leftDockItems = mobileBarItems.slice(0, 2);
   const rightDockItems = mobileBarItems.slice(2, 4);
-  const activeItem = visibleItems.find((item) => item.match(pathname, base)) ?? visibleItems[0];
-  const isSettingsActive = pathname.startsWith(`${base}/settings`);
+  const activeItem =
+    visibleItems.find((item) => item.match(effectivePath, base)) ?? visibleItems[0];
+  const isSettingsActive = effectivePath.startsWith(`${base}/settings`);
   const initials = initialsOf(displayName);
   const alarmCount = navSummary?.alarmCount ?? 0;
 
@@ -192,18 +206,21 @@ export function V3Shell({
     }
   }, []);
 
-  // Warm sibling menu routes during browser idle for instant tab switching
+  // Warm ALL sibling workspace routes once during idle (using full <Link prefetch={true}> + router.prefetch)
+  // so switching between Ringkasan, Progres, Keuangan, Daftar PO, Tambah PO, Portal, and Pengaturan is instant (0ms).
   useEffect(() => {
     const conn = (
       navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
     ).connection;
     if (conn?.saveData || /(^|-)2g$/.test(conn?.effectiveType ?? "")) return;
 
-    const routes = (admin ? NAV_ITEMS : NAV_ITEMS.filter((i) => i.key === "portal"))
-      .map((item) => (prefix === "/w" ? primaryAdminPath(item.href(base)) : item.href(base)))
-      .filter((href) => href !== currentPathname);
+    const rawRoutes = admin
+      ? [...NAV_ITEMS.map((item) => item.href(base)), `${base}/projects/new`]
+      : [`${base}/portal`];
+    const routes = rawRoutes.map((href) => (prefix === "/w" ? primaryAdminPath(href) : href));
 
     const warm = () => {
+      setPrefetchReady(true);
       routes.forEach((href) => {
         router.prefetch(href);
       });
@@ -217,15 +234,15 @@ export function V3Shell({
     ).requestIdleCallback;
 
     if (typeof ric === "function") {
-      const handle = ric(warm, { timeout: 600 });
+      const handle = ric(warm, { timeout: 500 });
       return () => {
         (window as Window & { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback?.(handle);
       };
     }
 
-    const timer = window.setTimeout(warm, 200);
+    const timer = window.setTimeout(warm, 150);
     return () => window.clearTimeout(timer);
-  }, [admin, base, currentPathname, prefix, router]);
+  }, [admin, base, prefix, router]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -250,14 +267,23 @@ export function V3Shell({
 
   const isDark = mounted && resolvedTheme === "dark";
 
+  const prefetchRoutes = admin
+    ? [...NAV_ITEMS.map((i) => i.href(base)), `${base}/projects/new`]
+    : [`${base}/portal`];
+
   function renderDockLink(item: V3NavItem) {
-    const active = item.match(pathname, base);
+    const targetHref = item.href(base);
+    const active = item.match(effectivePath, base);
     const Icon = item.icon;
     return (
       <Link
         key={item.key}
-        href={item.href(base)}
+        href={targetHref}
         prefetch={true}
+        hidePendingHint
+        onClick={() => {
+          if (!item.match(pathname, base)) setPendingPath(targetHref);
+        }}
         aria-label={item.title}
         aria-current={active ? "page" : undefined}
         className="flex h-full flex-1 flex-col items-center justify-center gap-0.5 transition-transform duration-150 active:scale-95"
@@ -283,7 +309,33 @@ export function V3Shell({
 
   return (
     <SyncProvider id={id} slug={slug} revision={revision} role={admin ? "admin" : "viewer"}>
-      {showPostLoginIntro && <DashboardPostLoginIntro initialShow={true} workspaceName={name} />}
+      {introActive && (
+        <DashboardPostLoginIntro
+          initialShow={true}
+          workspaceName={name}
+          onComplete={handleIntroComplete}
+        />
+      )}
+
+      {/* Invisible viewport-mounted full RSC prefetchers (only mounted after idle so LCP/FCP = 0 impact) */}
+      {prefetchReady && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed bottom-0 left-0 size-px overflow-hidden opacity-0"
+        >
+          {prefetchRoutes.map((href) => (
+            <NextLink
+              key={href}
+              href={prefix === "/w" ? primaryAdminPath(href) : href}
+              prefetch={true}
+              tabIndex={-1}
+            >
+              .
+            </NextLink>
+          ))}
+        </div>
+      )}
+
       <div
         className="min-h-svh w-full"
         style={{ backgroundColor: "var(--v2-canvas)", color: "var(--v2-ink)" }}
@@ -294,6 +346,10 @@ export function V3Shell({
             <Link
               href={`${base}/overview`}
               prefetch={true}
+              hidePendingHint
+              onClick={() => {
+                if (pathname !== `${base}/overview`) setPendingPath(`${base}/overview`);
+              }}
               className="flex min-w-0 items-center gap-2.5 active:opacity-80"
             >
               <span
@@ -349,6 +405,10 @@ export function V3Shell({
                   <Link
                     href={`${base}/settings`}
                     prefetch={true}
+                    hidePendingHint
+                    onClick={() => {
+                      if (!isSettingsActive) setPendingPath(`${base}/settings`);
+                    }}
                     aria-label="Pengaturan"
                     aria-current={isSettingsActive ? "page" : undefined}
                     className="grid size-8 place-items-center rounded-full transition-colors hover:bg-[var(--v3-topbar-hover)] active:scale-95"
@@ -394,7 +454,7 @@ export function V3Shell({
                     <DropdownMenuSeparator />
                     {admin && (
                       <DropdownMenuItem asChild className="min-h-10 rounded-xl">
-                        <Link href={`${base}/settings`} prefetch={true}>
+                        <Link href={`${base}/settings`} prefetch={true} hidePendingHint>
                           <Settings className="size-4" />
                           Pengaturan Workspace
                         </Link>
@@ -402,33 +462,33 @@ export function V3Shell({
                     )}
                     {admin && (
                       <DropdownMenuItem asChild className="min-h-10 rounded-xl">
-                        <Link href={`${base}/portal`} prefetch={true}>
+                        <Link href={`${base}/portal`} prefetch={true} hidePendingHint>
                           <Globe className="size-4" />
                           Kelola Portal Publik
                         </Link>
                       </DropdownMenuItem>
                     )}
                     <DropdownMenuItem asChild className="min-h-10 rounded-xl">
-                      <Link href="/cobaadmin3/progress" target="_blank" rel="noopener noreferrer">
+                      <Link href="/cobaadmin3/progress" target="_blank" rel="noopener noreferrer" hidePendingHint>
                         <ExternalLink className="size-4" />
                         Buka /progress (V3)
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild className="min-h-10 rounded-xl">
-                      <Link href="/cobaadmin3/login">
+                      <Link href="/cobaadmin3/login" hidePendingHint>
                         <LockKeyhole className="size-4" />
                         Halaman Login (V3)
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild className="min-h-10 rounded-xl">
-                      <Link href="/cobaadmin3/reset-password?preview=invite">
+                      <Link href="/cobaadmin3/reset-password?preview=invite" hidePendingHint>
                         <KeyRound className="size-4" />
                         Aktivasi Undangan (V3)
                       </Link>
                     </DropdownMenuItem>
                     {!isPrimary && (
                       <DropdownMenuItem asChild className="min-h-10 rounded-xl">
-                        <Link href={`/w/${slug}/overview`}>
+                        <Link href={`/w/${slug}/overview`} hidePendingHint>
                           <Info className="size-4" />
                           Dashboard Utama
                         </Link>
@@ -457,6 +517,10 @@ export function V3Shell({
               <Link
                 href={`${base}/overview`}
                 prefetch={true}
+                hidePendingHint
+                onClick={() => {
+                  if (pathname !== `${base}/overview`) setPendingPath(`${base}/overview`);
+                }}
                 className="flex items-center gap-2.5 transition-opacity hover:opacity-90"
               >
                 <span className="grid w-12 shrink-0 place-items-center">
@@ -480,12 +544,17 @@ export function V3Shell({
               className="v2-pill flex h-12 shrink-0 items-center gap-0.5 px-1.5 xl:gap-1"
             >
               {visibleItems.map((item) => {
-                const active = item.match(pathname, base);
+                const targetHref = item.href(base);
+                const active = item.match(effectivePath, base);
                 return (
                   <Link
                     key={item.key}
-                    href={item.href(base)}
+                    href={targetHref}
                     prefetch={true}
+                    hidePendingHint
+                    onClick={() => {
+                      if (!item.match(pathname, base)) setPendingPath(targetHref);
+                    }}
                     aria-current={active ? "page" : undefined}
                     className={cn(
                       "shrink-0 whitespace-nowrap rounded-full px-2.5 py-2 text-[12.5px] leading-none transition-colors xl:px-4 xl:text-[13px]",
@@ -516,6 +585,10 @@ export function V3Shell({
                 <Link
                   href={`${base}/operations`}
                   prefetch={true}
+                  hidePendingHint
+                  onClick={() => {
+                    if (!pathname.startsWith(`${base}/operations`)) setPendingPath(`${base}/operations`);
+                  }}
                   title={alarmCount > 0 ? `${alarmCount} PO dalam antrean alarm` : "Semua jadwal aman"}
                   aria-label="Antrean alarm"
                   className="relative grid size-9 place-items-center rounded-full transition-colors hover:bg-[var(--v2-tile)]"
@@ -553,6 +626,7 @@ export function V3Shell({
                       {!isPrimary && (
                         <Link
                           href={`/w/${slug}/overview`}
+                          hidePendingHint
                           className="shrink-0 whitespace-nowrap text-[11px] font-semibold hover:underline"
                           style={{ color: "var(--v2-accent)" }}
                         >
@@ -597,25 +671,25 @@ export function V3Shell({
                   </div>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild className="rounded-xl">
-                    <Link href={`${base}/settings`} prefetch={true}>
+                    <Link href={`${base}/settings`} prefetch={true} hidePendingHint>
                       <Settings className="size-4" />
                       Pengaturan Workspace
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild className="rounded-xl">
-                    <Link href="/cobaadmin3/progress" target="_blank" rel="noopener noreferrer">
+                    <Link href="/cobaadmin3/progress" target="_blank" rel="noopener noreferrer" hidePendingHint>
                       <ExternalLink className="size-4" />
                       Buka Portal Publik (V3)
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild className="rounded-xl">
-                    <Link href="/cobaadmin3/login">
+                    <Link href="/cobaadmin3/login" hidePendingHint>
                       <LockKeyhole className="size-4" />
                       Halaman Login (V3)
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild className="rounded-xl">
-                    <Link href="/cobaadmin3/reset-password?preview=invite">
+                    <Link href="/cobaadmin3/reset-password?preview=invite" hidePendingHint>
                       <KeyRound className="size-4" />
                       Aktivasi Undangan (V3)
                     </Link>
@@ -679,13 +753,18 @@ export function V3Shell({
 
                 <div className="v2-pill flex flex-col items-center gap-1 p-1.5">
                   {visibleItems.map((item) => {
-                    const active = item.match(pathname, base);
+                    const targetHref = item.href(base);
+                    const active = item.match(effectivePath, base);
                     const Icon = item.icon;
                     return (
                       <Link
                         key={item.key}
-                        href={item.href(base)}
+                        href={targetHref}
                         prefetch={true}
+                        hidePendingHint
+                        onClick={() => {
+                          if (!item.match(pathname, base)) setPendingPath(targetHref);
+                        }}
                         title={item.title}
                         aria-label={item.title}
                         aria-current={active ? "page" : undefined}
@@ -713,6 +792,7 @@ export function V3Shell({
                   href="/cobaadmin3/progress"
                   target="_blank"
                   rel="noopener noreferrer"
+                  hidePendingHint
                   title="Buka Portal Progres Publik (V3)"
                   aria-label="Buka Portal Progres Publik (V3)"
                   className="grid size-9 place-items-center rounded-full transition-colors hover:bg-[var(--v2-tile)]"
@@ -748,6 +828,9 @@ export function V3Shell({
               {/* Centered Circular + Button nestled inside the concave inward curve */}
               <Link
                 href={`${base}/projects/new`}
+                prefetch={true}
+                hidePendingHint
+                onClick={() => setPendingPath(`${base}/projects/new`)}
                 aria-label="Tambah PO"
                 title="Tambah PO"
                 className="v2-teal-grad v3-dock-fab absolute -top-[22px] left-1/2 z-20 grid size-[54px] -translate-x-1/2 place-items-center rounded-full text-white transition-transform duration-150 active:scale-92"

@@ -1,6 +1,12 @@
 /* V3 Calm Teal (FigCraft Curved Connected Header + Distinct Light / Dark Modes + Concave Dock) — strictly scoped to /cobaadmin3 */
 
 [data-v3-curved="true"] {
+  /* WCAG AA-hardened inks inside V3 (>5.2:1 contrast on light badges & tiles) */
+  --v2-ink4: #525C6B;
+  --v2-success-txt: #047857;
+  --v2-warn-txt: #92400E;
+  --paid: #047857;
+
   /* LIGHT MODE: Vibrant Calm Teal Curved Canopy (clearly distinct from Dark Mode Midnight Obsidian) */
   --v3-header-top: #0F766E;
   --v3-header-mid: #0D6B64;
@@ -9,7 +15,7 @@
   --v3-header-border: rgba(255, 255, 255, 0.16);
   --v3-header-shadow: 0 12px 28px rgba(15, 118, 110, 0.20);
   --v3-header-ink: #FFFFFF;
-  --v3-header-muted: rgba(255, 255, 255, 0.80);
+  --v3-header-muted: rgba(255, 255, 255, 0.86);
   --v3-header-chip-bg: rgba(255, 255, 255, 0.15);
   --v3-header-chip-border: rgba(255, 255, 255, 0.24);
   --v3-header-chip-active-bg: #FFFFFF;
@@ -26,7 +32,7 @@
   --v3-hero-shadow: 0 12px 30px rgba(15, 118, 110, 0.12), 0 2px 6px rgba(15, 23, 42, 0.04);
   --v3-hero-inner: #F2F7F6;
   --v3-hero-ink: #111315;
-  --v3-hero-muted: #566573;
+  --v3-hero-muted: #4B5966;
 
   /* LIGHT MODE: Archive Curved Canopy — Warm Amber */
   --v3-archive-header-top: #B45309;
@@ -40,13 +46,13 @@
   --v3-bento-teal-bg: linear-gradient(155deg, #14A396 0%, #0D7A72 100%);
   --v3-bento-teal-border: rgba(15, 118, 110, 0.18);
   --v3-bento-teal-ink: #FFFFFF;
-  --v3-bento-teal-sub: rgba(255, 255, 255, 0.88);
+  --v3-bento-teal-sub: rgba(255, 255, 255, 0.90);
   --v3-bento-teal-icon: rgba(255, 255, 255, 0.20);
 
   --v3-bento-amber-bg: linear-gradient(155deg, #F8C958 0%, #EAA326 100%);
   --v3-bento-amber-border: rgba(217, 119, 6, 0.22);
   --v3-bento-amber-ink: #1F1604;
-  --v3-bento-amber-sub: #5C3D06;
+  --v3-bento-amber-sub: #4F3405;
   --v3-bento-amber-icon: rgba(31, 22, 4, 0.12);
 
   /* LIGHT MODE: FigCraft Portal Outline Pill */
@@ -58,7 +64,7 @@
   --v3-dock-bg: #FFFFFF;
   --v3-dock-border: #E2EAE8;
   --v3-dock-shadow: rgba(15, 23, 42, 0.10);
-  --v3-dock-ink: #64748B;
+  --v3-dock-ink: #526072;
   --v3-dock-active: var(--v2-accent);
   --v3-fab-shadow: 0 8px 22px rgba(15, 118, 110, 0.36);
 
@@ -74,6 +80,8 @@
 }
 
 .dark [data-v3-curved="true"] {
+  --v2-ink4: #99A7BC;
+
   /* DARK MODE: Deep Midnight Obsidian Curved Canopy (unmistakably dark vs Light Mode Teal) */
   --v3-header-top: #0C121D;
   --v3-header-mid: #111B2B;
@@ -321,7 +329,7 @@
   background-size: 32px 32px;
 }
 
-/* Smooth FigCraft Curved Cards */
+/* Smooth FigCraft Curved Cards + GPU-composited tactile lift */
 [data-v3-curved="true"] .v2-card {
   border-radius: 24px;
 }

@@ -10,6 +10,50 @@ import type { LoadingPhase } from "@/components/loading-showcase/use-loading-pro
 export const DASHBOARD_INTRO_COOKIE = "ajm_dashboard_intro";
 const PROGRESS_SEEN_KEY = "ajm:progress-intro:v2";
 
+// Module-level one-shot guard: once the post-login intro has started in this JS session,
+// it NEVER replays on menu transitions, soft refreshes, or remounts.
+let dashboardIntroConsumed = false;
+
+/**
+ * Deletes the one-shot `ajm_dashboard_intro` cookie across host-only and all parent
+ * domain scopes (e.g. `app.tatabersama.web.id` AND `tatabersama.web.id` with/without Secure),
+ * matching `sessionCookieScope()` from `lib/supabase/cookie-options.ts`.
+ */
+export function clearDashboardIntroCookie() {
+  if (typeof document === "undefined" || typeof window === "undefined") return;
+  const expired = "Thu, 01 Jan 1970 00:00:00 GMT";
+  const baseVariants = [
+    `${DASHBOARD_INTRO_COOKIE}=; path=/; max-age=0; expires=${expired}; SameSite=Lax`,
+    `${DASHBOARD_INTRO_COOKIE}=; path=/; max-age=0; expires=${expired}; SameSite=Lax; Secure`,
+  ];
+  for (const cookieStr of baseVariants) {
+    document.cookie = cookieStr;
+  }
+
+  const hostname = window.location.hostname.toLowerCase();
+  if (!hostname || hostname === "localhost" || /^\d+\.\d+\.\d+\.\d+$/.test(hostname)) {
+    return;
+  }
+
+  const parts = hostname.split(".");
+  const domains = new Set<string>([hostname, `.${hostname}`]);
+  for (let i = 1; i < parts.length - 1; i++) {
+    const parent = parts.slice(i).join(".");
+    domains.add(parent);
+    domains.add(`.${parent}`);
+  }
+  // Explicitly include shared apex domain if hosted under tatabersama.web.id
+  if (hostname === "tatabersama.web.id" || hostname.endsWith(".tatabersama.web.id")) {
+    domains.add("tatabersama.web.id");
+    domains.add(".tatabersama.web.id");
+  }
+
+  for (const domain of domains) {
+    document.cookie = `${DASHBOARD_INTRO_COOKIE}=; path=/; domain=${domain}; max-age=0; expires=${expired}; SameSite=Lax`;
+    document.cookie = `${DASHBOARD_INTRO_COOKIE}=; path=/; domain=${domain}; max-age=0; expires=${expired}; SameSite=Lax; Secure`;
+  }
+}
+
 const DASHBOARD_PHASES: readonly LoadingPhase[] = [
   { until: 32, label: "Menghubungkan sesi admin..." },
   { until: 70, label: "Menyinkronkan data PO & KPI..." },
@@ -231,22 +275,35 @@ function IntroOverlayShell({
 
 /**
  * Post-login 2-second Dashboard Admin loading screen (Ide 2: Kinetic KPI Blueprint).
- * Only shown right after login; cookie is cleared immediately so refresh never replays it.
+ * Only shown right after login; cookie is cleared across all domain scopes immediately
+ * so menu transitions and refreshes never replay it.
  */
 export function DashboardPostLoginIntro({
   initialShow,
   workspaceName,
+  onComplete,
 }: {
   initialShow: boolean;
   workspaceName?: string;
+  onComplete?: () => void;
 }) {
-  const [visible, setVisible] = useState(initialShow);
-  const handleDone = useCallback(() => setVisible(false), []);
+  const [visible, setVisible] = useState(() => {
+    if (!initialShow || dashboardIntroConsumed) return false;
+    dashboardIntroConsumed = true;
+    clearDashboardIntroCookie();
+    return true;
+  });
+
+  const handleDone = useCallback(() => {
+    setVisible(false);
+    clearDashboardIntroCookie();
+    onComplete?.();
+  }, [onComplete]);
 
   useEffect(() => {
     if (!initialShow) return;
-    // Immediately clear one-shot post-login cookie so F5 / refresh never shows the loader
-    document.cookie = `${DASHBOARD_INTRO_COOKIE}=; path=/; max-age=0; SameSite=Lax`;
+    // Always ensure the one-shot post-login cookie is cleared across every domain scope
+    clearDashboardIntroCookie();
   }, [initialShow]);
 
   return (

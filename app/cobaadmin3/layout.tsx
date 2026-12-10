@@ -4,8 +4,9 @@ import "@/app/cobaadmin2/v2-calm-teal.css";
 import "./v3-calm-teal-curved.css";
 
 export const metadata: Metadata = {
-  title: { default: "AJM Admin · V3 Calm Teal Curved", template: "%s | AJM V3 Calm Teal" },
-  robots: { index: false, follow: false },
+  title: { default: "AJM Monitoring · V3 Calm Teal", template: "%s | AJM Monitoring" },
+  description: "Dashboard eksekutif dan portal pemantauan progres PO, proyek lapangan, serta penagihan AJM.",
+  robots: { index: true, follow: true },
 };
 
 export default function CobaAdmin3RootLayout({ children }: { children: React.ReactNode }) {

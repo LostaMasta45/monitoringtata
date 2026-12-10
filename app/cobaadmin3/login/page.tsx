@@ -2,8 +2,9 @@ import { V3AuthScreen } from "@/components/cobaadmin3/auth-screen";
 import { safeNext, type Search } from "@/lib/domain";
 
 export const metadata = {
-  title: "Masuk · AJM V3",
-  robots: { index: false, follow: false },
+  title: "Masuk Tim",
+  description: "Masuk ke ruang kerja monitoring PO, progres lapangan, dan penagihan AJM.",
+  robots: { index: true, follow: true },
 };
 
 export default async function CobaAdmin3LoginPage({

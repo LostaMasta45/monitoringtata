@@ -19,6 +19,7 @@ import { QuickProgress } from "@/components/quick-progress";
 import { ReportDownload } from "@/components/report-download";
 import { V2DetailDocs } from "@/components/cobaadmin2/detail-docs-client";
 import { projectStatusMeta } from "@/components/cobaadmin2/format";
+import { V3AnimatedBar, V3MoneyCounter, V3NumberCounter } from "@/components/cobaadmin3/motion-kit";
 
 export const metadata = { title: "Detail PO" };
 
@@ -166,7 +167,7 @@ export default async function CobaAdmin3ProjectDetail({
                 className="v2-num mt-0.5 text-[30px] leading-none font-bold tracking-[-0.04em]"
                 style={{ color: "var(--v2-ink)" }}
               >
-                {p.progress}%
+                <V3NumberCounter value={p.progress} initialText={`${p.progress}%`} suffix="%" />
               </p>
             </div>
             <div className="text-right">
@@ -181,23 +182,18 @@ export default async function CobaAdmin3ProjectDetail({
                 className="v2-money v2-num mt-1.5 text-[13.5px] font-bold"
                 style={{ color: "var(--v2-accent-soft-txt)" }}
               >
-                {rupiah(p.po_value)}
+                <V3MoneyCounter value={p.po_value} initialText={rupiah(p.po_value)} delay={0.05} />
               </p>
             </div>
           </div>
 
-          <div
-            className="mt-3 h-2 w-full overflow-hidden rounded-full"
-            style={{ backgroundColor: "var(--v2-tile)" }}
-          >
-            <div
-              className="h-full rounded-full transition-all"
-              style={{
-                width: `${Math.min(100, Math.max(0, p.progress))}%`,
-                backgroundColor: "var(--v2-accent)",
-              }}
-            />
-          </div>
+          <V3AnimatedBar
+            percent={p.progress}
+            minVisiblePercent={2}
+            trackClassName="mt-3 h-2"
+            trackStyle={{ backgroundColor: "var(--v2-tile)" }}
+            barStyle={{ backgroundColor: "var(--v2-accent)" }}
+          />
         </section>
 
         {/* Mobile Actions Row */}

@@ -14,7 +14,8 @@ import {
 import { pageMember } from "@/lib/access";
 import { readFilters, rupiah, urlFilters, type Search } from "@/lib/domain";
 import { getDashboard, getProfile, getWorkspaceFilters, listProjects } from "@/lib/project-queries";
-import { V2CapsuleChart } from "@/components/cobaadmin2/capsule-chart";
+import { V3CapsuleChart } from "@/components/cobaadmin3/capsule-chart";
+import { V3AnimatedBar, V3AnimatedTrendCurve, V3MoneyCounter, V3NumberCounter } from "@/components/cobaadmin3/motion-kit";
 import { V2OverviewTable } from "@/components/cobaadmin2/overview-table";
 import { V2ScopePills } from "@/components/cobaadmin2/scope-pills";
 import {
@@ -162,7 +163,7 @@ export default async function CobaAdmin3Overview({
             style={{ color: "var(--v3-hero-ink)" }}
             title={rupiah(data.total.value)}
           >
-            {fullRupiah(data.total.value)}
+            <V3MoneyCounter value={data.total.value} initialText={fullRupiah(data.total.value)} />
           </p>
 
           <p
@@ -210,31 +211,17 @@ export default async function CobaAdmin3Overview({
               <div>
                 <p className="v3-bento-sub text-[12px] font-medium">Rata-rata Progres</p>
                 <p className="v2-num mt-1 text-[34px] leading-none font-bold tracking-[-0.03em]">
-                  {data.runningAverage === null ? "—" : `${data.runningAverage}%`}
+                  {data.runningAverage === null ? "—" : (
+                    <V3NumberCounter value={data.runningAverage} initialText={`${data.runningAverage}%`} suffix="%" delay={0.05} />
+                  )}
                 </p>
                 <span className="v3-bento-icon v2-num mt-2.5 inline-flex items-center rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold">
                   {running.count} Aktif · Lapangan
                 </span>
               </div>
 
-              {/* FigCraft Dashed Trend Curve */}
-              <svg
-                viewBox="0 0 132 34"
-                className="my-2 h-8 w-full overflow-visible"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M6 26 C 28 12, 44 20, 68 15 C 90 10, 106 8, 124 8"
-                  stroke="currentColor"
-                  strokeOpacity="0.88"
-                  strokeWidth="2.2"
-                  strokeDasharray="4 4"
-                  strokeLinecap="round"
-                />
-                <circle cx="6" cy="26" r="4" fill="currentColor" />
-                <circle cx="124" cy="8" r="2.6" fill="currentColor" />
-              </svg>
+              {/* FigCraft Animated Dashed Trend Curve */}
+              <V3AnimatedTrendCurve />
 
               <div className="flex items-center justify-between gap-1.5">
                 <span className="text-[12px] font-semibold">Pantau Progres</span>
@@ -255,7 +242,7 @@ export default async function CobaAdmin3Overview({
                     className="v2-money v2-num mt-1 text-[16px] leading-snug font-bold tracking-[-0.02em]"
                     title={rupiah(paid.value)}
                   >
-                    {fullRupiah(paid.value)}
+                    <V3MoneyCounter value={paid.value} initialText={fullRupiah(paid.value)} delay={0.08} />
                   </p>
                   <p className="v3-bento-sub v2-num mt-1 text-[11px] font-medium">
                     {paidShareOfBilled} cair · {paid.count} Lunas
@@ -376,7 +363,7 @@ export default async function CobaAdmin3Overview({
                 style={{ color: "var(--v2-ink)" }}
                 title={rupiah(data.total.value)}
               >
-                {fullRupiah(data.total.value)}
+                <V3MoneyCounter value={data.total.value} initialText={fullRupiah(data.total.value)} />
               </p>
 
               <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -477,7 +464,9 @@ export default async function CobaAdmin3Overview({
                 </span>
               </div>
               <p className="v2-num my-2 text-[28px] leading-none font-bold tracking-[-0.03em] whitespace-nowrap text-white sm:text-[30px]">
-                {data.runningAverage === null ? "—" : `${data.runningAverage}%`}
+                {data.runningAverage === null ? "—" : (
+                  <V3NumberCounter value={data.runningAverage} initialText={`${data.runningAverage}%`} suffix="%" delay={0.05} />
+                )}
               </p>
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="v2-num shrink-0 whitespace-nowrap rounded-full bg-white/20 px-2.5 py-0.5 text-[10.5px] font-semibold text-white">
@@ -506,7 +495,7 @@ export default async function CobaAdmin3Overview({
                 </span>
               </div>
               <p className="v2-num my-2 text-[28px] leading-none font-bold tracking-[-0.03em] whitespace-nowrap sm:text-[30px]" style={{ color: "var(--v2-ink)" }}>
-                {alarmTotal} PO
+                <V3NumberCounter value={alarmTotal} initialText={`${alarmTotal} PO`} suffix=" PO" delay={0.08} />
               </p>
               <div className="flex flex-wrap items-center gap-1.5">
                 <span
@@ -544,7 +533,7 @@ export default async function CobaAdmin3Overview({
                 style={{ color: "var(--v2-ink)" }}
                 title={rupiah(billedBig)}
               >
-                {fullRupiah(billedBig)}
+                <V3MoneyCounter value={billedBig.toString()} initialText={fullRupiah(billedBig)} delay={0.1} />
               </p>
               <div className="flex flex-wrap items-center gap-1.5">
                 <span
@@ -579,7 +568,7 @@ export default async function CobaAdmin3Overview({
                 style={{ color: "var(--v2-ink)" }}
                 title={rupiah(paid.value)}
               >
-                {fullRupiah(paid.value)}
+                <V3MoneyCounter value={paid.value} initialText={fullRupiah(paid.value)} delay={0.14} />
               </p>
               <div className="flex flex-wrap items-center gap-1.5">
                 <span
@@ -595,7 +584,7 @@ export default async function CobaAdmin3Overview({
             </Link>
           </div>
 
-          <V2CapsuleChart
+          <V3CapsuleChart
             className="xl:col-span-4"
             title="Realisasi Bulanan"
             subtitle={`Perbandingan tagihan masuk vs pembayaran cair${f.year ? ` (${f.year})` : ""}`}
@@ -621,15 +610,12 @@ export default async function CobaAdmin3Overview({
                 </span>
               </div>
 
-              <div
-                className="mt-4 h-3 w-full overflow-hidden rounded-full"
-                style={{ backgroundColor: "var(--v2-tile-deep)" }}
-              >
-                <div
-                  className="v2-teal-grad h-full rounded-full transition-all"
-                  style={{ width: `${Math.max(billedPct > 0 ? 4 : 0, billedPct)}%` }}
-                />
-              </div>
+              <V3AnimatedBar
+                percent={billedPct}
+                trackClassName="mt-4 h-3"
+                trackStyle={{ backgroundColor: "var(--v2-tile-deep)" }}
+                barClassName="v2-teal-grad"
+              />
 
               <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2 text-xs">
                 <span className="min-w-0">

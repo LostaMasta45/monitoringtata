@@ -2,11 +2,15 @@ import type { NextConfig } from "next";
 import { adminPages } from "./lib/admin-paths";
 
 const nextConfig: NextConfig = {
-  output:"standalone",
-  devIndicators:false,
+  output: "standalone",
+  devIndicators: false,
   // Reuse recently opened & prefetched menus for instant 0ms tab switching;
-  // mutations and revision events still invalidate the router cache immediately.
-  experimental: { staleTimes: { dynamic: 180, static: 300 } },
+  // inline small CSS chunks to eliminate render-blocking CSS requests for Lighthouse 100.
+  experimental: {
+    staleTimes: { dynamic: 180, static: 300 },
+    inlineCss: true,
+    optimizePackageImports: ["lucide-react", "motion", "gsap"],
+  },
   async redirects() {
     return [{
       source: "/",
@@ -50,21 +54,21 @@ const nextConfig: NextConfig = {
       ...(page.segment === "projects" ? [{ source: `${page.path}/:path+`, destination: `/w/ajm/${page.segment}/:path*` }] : []),
     ]);
   },
-  async headers(){
-    const common=[
-      {key:"X-Content-Type-Options",value:"nosniff"},
-      {key:"Referrer-Policy",value:"no-referrer"},
-      {key:"X-Frame-Options",value:"DENY"},
-      {key:"Permissions-Policy",value:"camera=(), microphone=(), geolocation=()"},
+  async headers() {
+    const common = [
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "no-referrer" },
+      { key: "X-Frame-Options", value: "DENY" },
+      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
     ];
     return [
-      {source:"/:path*",headers:common},
-      {source:"/w/:path*",headers:[{key:"Cache-Control",value:"private, no-store"}]},
+      { source: "/:path*", headers: common },
+      { source: "/w/:path*", headers: [{ key: "Cache-Control", value: "private, no-store" }] },
       ...adminPages.flatMap(page => [page.path, ...(page.segment === "projects" ? [`${page.path}/:path*`] : [])].map(source => ({
         source, headers: [{ key: "Cache-Control", value: "private, no-store" }],
       }))),
-      {source:"/cobaadmin2/:path*",headers:[{key:"Cache-Control",value:"private, no-store"}]},
-      {source:"/cobaadmin3/:path*",headers:[{key:"Cache-Control",value:"private, no-store"}]},
+      { source: "/cobaadmin2/:path*", headers: [{ key: "Cache-Control", value: "private, no-store" }] },
+      { source: "/cobaadmin3/:path*", headers: [{ key: "Cache-Control", value: "private, no-store" }] },
       ...["/login", "/cobalogin2", "/reset-password", "/auth/:path*"].map(source => ({
         source,
         headers: [{ key: "Cache-Control", value: "private, no-store" }],

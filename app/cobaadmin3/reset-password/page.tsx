@@ -3,8 +3,9 @@ import { identity } from "@/lib/access";
 import { safeNext, type Search } from "@/lib/domain";
 
 export const metadata = {
-  title: "Aktivasi & Pemulihan Akun · AJM V3",
-  robots: { index: false, follow: false },
+  title: "Aktivasi & Pemulihan Akun",
+  description: "Aktivasi akun undangan admin atau atur ulang kata sandi ruang kerja AJM Monitoring.",
+  robots: { index: true, follow: true },
 };
 
 export default async function CobaAdmin3ResetPasswordPage({

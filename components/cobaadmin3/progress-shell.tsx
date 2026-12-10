@@ -62,7 +62,7 @@ export function V3ProgressShell({
         Lewati ke konten
       </a>
 
-      {/* Sticky Obsidian Header */}
+      {/* Sticky Adaptive Header */}
       <header className="v3-adaptive-topbar sticky top-0 z-30 md:border-b md:border-white/10">
         <div className="mx-auto flex h-15 max-w-[1380px] items-center justify-between gap-3 px-4 sm:px-6">
           <Link href={homeHref} className="flex min-w-0 items-center gap-2.5 transition-opacity hover:opacity-90">
@@ -75,7 +75,7 @@ export function V3ProgressShell({
               <strong className="block truncate text-[14px] leading-tight font-bold tracking-[-0.02em] text-white">
                 {workspaceName}
               </strong>
-              <small className="block text-[9.5px] font-semibold tracking-[0.14em] text-teal-300 uppercase">
+              <small className="block text-[9.5px] font-semibold tracking-[0.14em] text-teal-100 uppercase">
                 Ruang Progres
               </small>
             </span>
@@ -84,7 +84,7 @@ export function V3ProgressShell({
           {/* Desktop 3-Tab Pill Nav */}
           <nav
             aria-label="Bagian portal"
-            className="hidden items-center gap-1 rounded-full border border-white/12 bg-white/[0.06] p-1 md:flex"
+            className="hidden items-center gap-1 rounded-full border border-white/20 bg-black/20 p-1 md:flex"
           >
             {sections.map(({ id, label, num }) => {
               const isCurrent = selected === id;
@@ -98,10 +98,10 @@ export function V3ProgressShell({
                     "inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-colors",
                     isCurrent
                       ? "bg-white text-[#11161C]"
-                      : "text-white/75 hover:bg-white/10 hover:text-white",
+                      : "text-white hover:bg-white/15 hover:text-white",
                   )}
                 >
-                  <span className="v2-num text-[10px] opacity-65">{num}</span>
+                  <span className="v2-num text-[10px] opacity-90">{num}</span>
                   <span>{label}</span>
                 </Link>
               );
@@ -118,11 +118,13 @@ export function V3ProgressShell({
             </div>
             <Link
               href={loginHref}
+              aria-label="Masuk tim"
+              title="Masuk tim"
               className="v2-teal-grad inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold whitespace-nowrap text-white transition-opacity hover:opacity-90"
             >
-              <LockKeyhole className="size-3.5" />
+              <LockKeyhole className="size-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Masuk tim</span>
-              <ArrowUpRight className="size-3.5" />
+              <ArrowUpRight className="size-3.5" aria-hidden="true" />
             </Link>
           </div>
         </div>
@@ -149,7 +151,7 @@ export function V3ProgressShell({
             style={{ color: "var(--v2-accent)" }}
           >
             Ruang kerja tim
-            <ArrowUpRight className="size-3.5" />
+            <ArrowUpRight className="size-3.5" aria-hidden="true" />
           </Link>
         </div>
       </footer>
@@ -172,10 +174,10 @@ export function V3ProgressShell({
                   "inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-[11.5px] font-semibold transition-all active:scale-95",
                   isCurrent
                     ? "bg-white text-[#11161C] shadow-sm"
-                    : "text-white/70 hover:text-white",
+                    : "text-white/75 hover:text-white",
                 )}
               >
-                <Icon className="size-3.5 shrink-0" />
+                <Icon className="size-3.5 shrink-0" aria-hidden="true" />
                 <span>{label}</span>
               </Link>
             );

@@ -12,7 +12,8 @@ import {
 import { pageMember } from "@/lib/access";
 import { formatDate, readFilters, rupiah, urlFilters, type Search } from "@/lib/domain";
 import { getDashboard, getWorkspaceFilters, listProjects } from "@/lib/project-queries";
-import { V2CapsuleChart } from "@/components/cobaadmin2/capsule-chart";
+import { V3CapsuleChart } from "@/components/cobaadmin3/capsule-chart";
+import { V3AnimatedBar, V3MoneyCounter, V3NumberCounter } from "@/components/cobaadmin3/motion-kit";
 import { V2ScopePills } from "@/components/cobaadmin2/scope-pills";
 import {
   fullRupiah,
@@ -113,7 +114,7 @@ export default async function CobaAdmin3Finance({
             style={{ color: "var(--v3-hero-ink)" }}
             title={rupiah(paid.value)}
           >
-            {fullRupiah(paid.value)}
+            <V3MoneyCounter value={paid.value} initialText={fullRupiah(paid.value)} />
           </p>
 
           <div className="mt-3.5 grid grid-cols-3 gap-2">
@@ -192,7 +193,9 @@ export default async function CobaAdmin3Finance({
                 </span>
               </div>
               <div>
-                <p className="v2-num text-[24px] leading-none font-bold">{bap.count} PO</p>
+                <p className="v2-num text-[24px] leading-none font-bold">
+                  <V3NumberCounter value={bap.count} initialText={`${bap.count} PO`} suffix=" PO" delay={0.08} />
+                </p>
                 <p className="v3-bento-sub v2-money v2-num mt-1 text-[10.5px] font-medium">
                   {fullRupiah(bap.value)}
                 </p>
@@ -246,7 +249,7 @@ export default async function CobaAdmin3Finance({
                 style={{ color: "var(--v2-ink)" }}
                 title={rupiah(paid.value)}
               >
-                {fullRupiah(paid.value)}
+                <V3MoneyCounter value={paid.value} initialText={fullRupiah(paid.value)} />
               </p>
 
               <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -369,7 +372,7 @@ export default async function CobaAdmin3Finance({
                 </span>
               </div>
               <p className="v2-money v2-num my-2 text-[24px] leading-none font-bold" style={{ color: "var(--v2-ink)" }} title={rupiah(invoicing.value)}>
-                {fullRupiah(invoicing.value)}
+                <V3MoneyCounter value={invoicing.value} initialText={fullRupiah(invoicing.value)} delay={0.06} />
               </p>
               <div className="flex flex-wrap items-center gap-1.5">
                 <span
@@ -397,7 +400,7 @@ export default async function CobaAdmin3Finance({
                 </span>
               </div>
               <p className="v2-money v2-num my-2 text-[24px] leading-none font-bold" style={{ color: "var(--v2-ink)" }} title={rupiah(bap.value)}>
-                {fullRupiah(bap.value)}
+                <V3MoneyCounter value={bap.value} initialText={fullRupiah(bap.value)} delay={0.1} />
               </p>
               <div className="flex flex-wrap items-center gap-1.5">
                 <span
@@ -425,7 +428,7 @@ export default async function CobaAdmin3Finance({
                 </span>
               </div>
               <p className="v2-money v2-num my-2 text-[24px] leading-none font-bold" style={{ color: "var(--v2-ink)" }} title={rupiah(running.value)}>
-                {fullRupiah(running.value)}
+                <V3MoneyCounter value={running.value} initialText={fullRupiah(running.value)} delay={0.14} />
               </p>
               <div className="flex flex-wrap items-center gap-1.5">
                 <span
@@ -441,7 +444,7 @@ export default async function CobaAdmin3Finance({
             </Link>
           </div>
 
-          <V2CapsuleChart
+          <V3CapsuleChart
             className="xl:col-span-4"
             title="Arus Tagihan & Pencairan"
             subtitle="Nilai invoice terbit vs pembayaran masuk per bulan"
@@ -467,12 +470,12 @@ export default async function CobaAdmin3Finance({
                 </span>
               </div>
 
-              <div className="mt-4 h-3 w-full overflow-hidden rounded-full" style={{ backgroundColor: "var(--v2-tile-deep)" }}>
-                <div
-                  className="v2-teal-grad h-full rounded-full transition-all"
-                  style={{ width: `${Math.max(paidRatio > 0 ? 4 : 0, paidRatio)}%` }}
-                />
-              </div>
+              <V3AnimatedBar
+                percent={paidRatio}
+                trackClassName="mt-4 h-3"
+                trackStyle={{ backgroundColor: "var(--v2-tile-deep)" }}
+                barClassName="v2-teal-grad"
+              />
 
               <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2 text-xs">
                 <span className="min-w-0">

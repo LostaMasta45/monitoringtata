@@ -19,6 +19,7 @@ import { V2DeferredKanbanBoard } from "@/components/cobaadmin2/deferred-kanban-b
 import { V2ProjectsTable } from "@/components/cobaadmin2/projects-table-client";
 import { V2ScopePills } from "@/components/cobaadmin2/scope-pills";
 import { fullRupiah, formatPct, stageMeasure } from "@/components/cobaadmin2/format";
+import { V3MoneyCounter } from "@/components/cobaadmin3/motion-kit";
 
 export const metadata = { title: "Daftar PO" };
 
@@ -185,7 +186,7 @@ export default async function CobaAdmin3Projects({
             )}
           </div>
           <p className="v2-money v2-num mt-1.5 text-[22px] leading-tight font-bold tracking-[-0.025em]">
-            {fullRupiah(dashboard.total.value)}
+            <V3MoneyCounter value={dashboard.total.value} initialText={fullRupiah(dashboard.total.value)} />
           </p>
           <p
             className="mt-1 text-[11.5px]"
