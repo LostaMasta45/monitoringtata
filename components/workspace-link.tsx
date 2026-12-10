@@ -40,8 +40,7 @@ export function WorkspaceLink({
   // so they must use instant SPA soft navigation + prefetch instead of a hard browser reload.
   const canonicalCreate =
     destination !== undefined &&
-    (/^\/(?:w|cobaadmin)\/[^/]+\/projects\/new\/?(?:[?#]|$)/.test(destination) ||
-      /^\/po\/new\/?(?:[?#]|$)/.test(destination));
+    /^\/cobaadmin\/[^/]+\/projects\/new\/?(?:[?#]|$)/.test(destination);
 
   function warm() {
     if (canonicalCreate) return;

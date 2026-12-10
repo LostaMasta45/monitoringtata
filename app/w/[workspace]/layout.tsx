@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { AccessError, member } from "@/lib/access";
 import { getAdminNavSummary, getProfile } from "@/lib/project-queries";
-import { V2Shell } from "@/components/cobaadmin2/shell";
+import { V3Shell } from "@/components/cobaadmin3/shell";
 
 export default async function AdminWorkspaceLayout({
   children,
@@ -34,7 +34,7 @@ export default async function AdminWorkspaceLayout({
     profileRes?.display_name?.trim() || (m.user.email ? m.user.email.split("@")[0] : "Admin AJM");
 
   return (
-    <V2Shell
+    <V3Shell
       slug={workspace}
       id={m.workspace.id}
       name={m.workspace.name}
@@ -46,6 +46,6 @@ export default async function AdminWorkspaceLayout({
       navSummary={navSummary}
     >
       {children}
-    </V2Shell>
+    </V3Shell>
   );
 }

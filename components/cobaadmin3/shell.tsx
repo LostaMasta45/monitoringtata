@@ -469,23 +469,27 @@ export function V3Shell({
                       </DropdownMenuItem>
                     )}
                     <DropdownMenuItem asChild className="min-h-10 rounded-xl">
-                      <Link href="/cobaadmin3/progress" target="_blank" rel="noopener noreferrer" hidePendingHint>
+                      <Link href={isPrimary ? "/progress" : "/cobaadmin3/progress"} target="_blank" rel="noopener noreferrer" hidePendingHint>
                         <ExternalLink className="size-4" />
-                        Buka /progress (V3)
+                        {isPrimary ? "Buka Portal Publik" : "Buka /progress (V3)"}
                       </Link>
                     </DropdownMenuItem>
-                    <DropdownMenuItem asChild className="min-h-10 rounded-xl">
-                      <Link href="/cobaadmin3/login" hidePendingHint>
-                        <LockKeyhole className="size-4" />
-                        Halaman Login (V3)
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild className="min-h-10 rounded-xl">
-                      <Link href="/cobaadmin3/reset-password?preview=invite" hidePendingHint>
-                        <KeyRound className="size-4" />
-                        Aktivasi Undangan (V3)
-                      </Link>
-                    </DropdownMenuItem>
+                    {!isPrimary && (
+                      <>
+                        <DropdownMenuItem asChild className="min-h-10 rounded-xl">
+                          <Link href="/cobaadmin3/login" hidePendingHint>
+                            <LockKeyhole className="size-4" />
+                            Halaman Login (V3)
+                          </Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem asChild className="min-h-10 rounded-xl">
+                          <Link href="/cobaadmin3/reset-password?preview=invite" hidePendingHint>
+                            <KeyRound className="size-4" />
+                            Aktivasi Undangan (V3)
+                          </Link>
+                        </DropdownMenuItem>
+                      </>
+                    )}
                     {!isPrimary && (
                       <DropdownMenuItem asChild className="min-h-10 rounded-xl">
                         <Link href={`/w/${slug}/overview`} hidePendingHint>
@@ -619,7 +623,7 @@ export function V3Shell({
                       {name}
                     </p>
                     <p className="mt-0.5 text-[11px]" style={{ color: "var(--v2-ink3)" }}>
-                      V3 Calm Teal Preview
+                      {isPrimary ? "Ruang kerja proyek & PO" : "V3 Calm Teal Preview"}
                     </p>
                     <div className="mt-2.5 flex items-center justify-between gap-2">
                       <SyncStatus />
@@ -677,23 +681,27 @@ export function V3Shell({
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild className="rounded-xl">
-                    <Link href="/cobaadmin3/progress" target="_blank" rel="noopener noreferrer" hidePendingHint>
+                    <Link href={isPrimary ? "/progress" : "/cobaadmin3/progress"} target="_blank" rel="noopener noreferrer" hidePendingHint>
                       <ExternalLink className="size-4" />
-                      Buka Portal Publik (V3)
+                      {isPrimary ? "Buka Portal Publik" : "Buka Portal Publik (V3)"}
                     </Link>
                   </DropdownMenuItem>
-                  <DropdownMenuItem asChild className="rounded-xl">
-                    <Link href="/cobaadmin3/login" hidePendingHint>
-                      <LockKeyhole className="size-4" />
-                      Halaman Login (V3)
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild className="rounded-xl">
-                    <Link href="/cobaadmin3/reset-password?preview=invite" hidePendingHint>
-                      <KeyRound className="size-4" />
-                      Aktivasi Undangan (V3)
-                    </Link>
-                  </DropdownMenuItem>
+                  {!isPrimary && (
+                    <>
+                      <DropdownMenuItem asChild className="rounded-xl">
+                        <Link href="/cobaadmin3/login" hidePendingHint>
+                          <LockKeyhole className="size-4" />
+                          Halaman Login (V3)
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild className="rounded-xl">
+                        <Link href="/cobaadmin3/reset-password?preview=invite" hidePendingHint>
+                          <KeyRound className="size-4" />
+                          Aktivasi Undangan (V3)
+                        </Link>
+                      </DropdownMenuItem>
+                    </>
+                  )}
                   <DropdownMenuItem
                     className="rounded-xl"
                     onClick={() => setTheme(isDark ? "light" : "dark")}
@@ -789,12 +797,12 @@ export function V3Shell({
 
               <div className="v2-pill mt-auto flex flex-col items-center gap-1 p-1.5">
                 <Link
-                  href="/cobaadmin3/progress"
+                  href={isPrimary ? "/progress" : "/cobaadmin3/progress"}
                   target="_blank"
                   rel="noopener noreferrer"
                   hidePendingHint
-                  title="Buka Portal Progres Publik (V3)"
-                  aria-label="Buka Portal Progres Publik (V3)"
+                  title={isPrimary ? "Buka Portal Progres Publik" : "Buka Portal Progres Publik (V3)"}
+                  aria-label={isPrimary ? "Buka Portal Progres Publik" : "Buka Portal Progres Publik (V3)"}
                   className="grid size-9 place-items-center rounded-full transition-colors hover:bg-[var(--v2-tile)]"
                   style={{ color: "var(--v2-ink3)" }}
                 >

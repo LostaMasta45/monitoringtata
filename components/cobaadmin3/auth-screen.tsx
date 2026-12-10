@@ -2,17 +2,22 @@
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
+import { useTheme } from "next-themes";
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  ArrowUpRight,
   Check,
   CheckCircle2,
   Eye,
   EyeOff,
   LockKeyhole,
   Mail,
+  Moon,
   ShieldCheck,
   Sparkles,
+  Sun,
 } from "lucide-react";
 import { submitAuth } from "@/lib/auth-actions";
 import { ThemeToggle } from "@/components/appearance";
@@ -52,6 +57,7 @@ export function V3AuthScreen({
   invite?: boolean;
   previewOnly?: boolean;
 }) {
+  const { resolvedTheme, setTheme } = useTheme();
   const [state, action, pending] = useActionState(submitAuth, { message: "" });
   const [visible, setVisible] = useState(false);
   const [password, setPassword] = useState("");
@@ -61,6 +67,7 @@ export function V3AuthScreen({
   const recover = mode === "recover";
   const update = mode === "update";
   const mismatch = update && confirmation.length > 0 && confirmation !== password;
+  const matched = update && confirmation.length > 0 && confirmation === password;
   const strength = passwordStrength(password);
 
   const heading = recover
@@ -71,6 +78,14 @@ export function V3AuthScreen({
         : "Kata sandi baru."
       : "Selamat datang kembali.";
 
+  const mobileHeading = recover
+    ? "Kembali terhubung."
+    : update
+      ? invite
+        ? "Siapkan akses Anda."
+        : "Kata sandi baru."
+      : "Selamat datang.";
+
   const subtitle = recover
     ? "Masukkan alamat email terdaftar untuk menerima tautan pemulihan kata sandi."
     : update
@@ -78,6 +93,14 @@ export function V3AuthScreen({
         ? "Buat kata sandi baru untuk mengaktifkan akun undangan tim AJM."
         : "Buat kata sandi baru yang kuat untuk mengamankan akun Anda."
       : "Masuk ke ruang kerja monitoring PO, progres lapangan, dan penagihan.";
+
+  const mobileSubtitle = recover
+    ? "Masukkan email untuk menerima tautan pemulihan."
+    : update
+      ? invite
+        ? "Buat kata sandi untuk mengaktifkan akun undangan."
+        : "Buat kata sandi baru untuk mengamankan akun Anda."
+      : "Kelola PO, progres lapangan, dan penagihan Anda.";
 
   const badgeText = recover
     ? "PEMULIHAN AKUN"
@@ -87,55 +110,78 @@ export function V3AuthScreen({
         : "ATUR ULANG KATA SANDI"
       : "RUANG KERJA TIM AJM";
 
+  const mobileCardBadge = recover
+    ? "Pemulihan Akses Akun"
+    : update
+      ? invite
+        ? "Undangan Admin Terverifikasi"
+        : "Atur Ulang Kata Sandi"
+      : "Masuk Workspace Admin";
+
   return (
     <main
-      className="min-h-svh w-full lg:grid lg:grid-cols-12"
+      className="flex min-h-svh w-full flex-col lg:grid lg:grid-cols-12"
       data-auth-mode={mode}
       style={{ backgroundColor: "var(--v2-canvas)", color: "var(--v2-ink)" }}
     >
-      {/* MOBILE CURVED OBSIDIAN HEADER (< lg) — M1 / M2 / M3 */}
-      <header className="v3-curved-header v3-blueprint-grid px-5 pt-4 pb-11 lg:hidden">
+      {/* MOBILE CURVED CANOPY HEADER (< lg) — FigCraft M1 / M2 / M3 + Admin Mobile Light/Dark Style */}
+      <header
+        className="v3-curved-header px-5 pb-12 lg:hidden"
+        style={{ paddingTop: "calc(16px + env(safe-area-inset-top, 0px))" }}
+      >
         <div className="flex items-center justify-between gap-3">
           <Link href={progressPath} className="flex items-center gap-2.5">
-            <span className="v2-teal-grad grid size-9 place-items-center rounded-full shadow-sm">
-              <svg viewBox="0 0 18 18" className="size-4" aria-hidden="true">
+            <span className="v2-teal-grad grid size-10 place-items-center rounded-[13px] border border-white/20 shadow-sm">
+              <svg viewBox="0 0 18 18" className="size-4.5" aria-hidden="true">
                 <path d="M9 2 L16.5 16 L12.6 16 L9 9 L5.4 16 L1.5 16 Z" fill="#FFFFFF" />
               </svg>
             </span>
             <div>
-              <p className="text-[14px] leading-tight font-bold tracking-[-0.02em] text-white">
-                AJM <span className="font-normal text-white/75">Monitoring</span>
+              <p
+                className="text-[15px] leading-tight font-bold tracking-[-0.02em]"
+                style={{ color: "var(--v3-header-ink)" }}
+              >
+                AJM Monitoring
               </p>
-              <p className="text-[9.5px] font-semibold tracking-[0.14em] text-teal-100 uppercase">
+              <p
+                className="mt-0.5 text-[10px] font-semibold tracking-[0.14em] uppercase"
+                style={{ color: "var(--v3-header-muted)" }}
+              >
                 Project Workspace
               </p>
             </div>
           </Link>
-          <div className="rounded-full bg-white/10 p-0.5 text-white">
-            <ThemeToggle />
-          </div>
+          <button
+            type="button"
+            onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+            title="Ganti tema terang / gelap"
+            aria-label="Ganti tema terang atau gelap"
+            className="v3-header-chip grid size-10 shrink-0 place-items-center rounded-full transition-transform active:scale-95"
+            style={{ color: "var(--v3-header-ink)" }}
+          >
+            <Moon aria-hidden="true" className="size-[18px] dark:hidden" />
+            <Sun aria-hidden="true" className="hidden size-[18px] dark:block" />
+          </button>
         </div>
 
-        <div className="mt-6">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/12 px-3 py-1 text-[10px] font-semibold tracking-[0.1em] text-teal-50 uppercase">
-            {recover ? (
-              <Mail className="size-3" />
-            ) : update ? (
-              <ShieldCheck className="size-3" />
-            ) : (
-              <LockKeyhole className="size-3" />
-            )}
-            {badgeText}
-          </span>
-          <h1 className="mt-3 text-[26px] leading-tight font-bold tracking-[-0.03em] text-white">
-            {heading}
+        <div className="mt-5">
+          <h1
+            className="text-[25px] leading-[1.14] font-bold tracking-[-0.03em]"
+            style={{ color: "var(--v3-header-ink)" }}
+          >
+            {mobileHeading}
           </h1>
-          <p className="mt-1.5 text-[13px] leading-relaxed text-white/90">{subtitle}</p>
+          <p
+            className="mt-1.5 text-[13px] leading-relaxed"
+            style={{ color: "var(--v3-header-muted)" }}
+          >
+            {mobileSubtitle}
+          </p>
         </div>
       </header>
 
-      {/* FORM COLUMN (Left on Desktop, Floating Sheet overlap on Mobile) */}
-      <section className="relative z-10 -mt-7 flex flex-col justify-between px-4 pb-8 sm:px-6 lg:col-span-6 lg:mt-0 lg:px-12 lg:py-8 xl:col-span-5 xl:px-14">
+      {/* FORM COLUMN (Left on Desktop untouched, Interlocking Curved Sheet on Mobile) */}
+      <section className="relative z-10 -mt-8 flex flex-1 flex-col px-4 pb-5 sm:px-6 lg:col-span-6 lg:mt-0 lg:justify-between lg:px-12 lg:py-8 xl:col-span-5 xl:px-14">
         {/* Desktop Top Brand Bar */}
         <header className="hidden items-center justify-between gap-4 lg:flex">
           <Link href={progressPath} className="flex items-center gap-3 transition-opacity hover:opacity-90">
@@ -156,8 +202,29 @@ export function V3AuthScreen({
           <ThemeToggle />
         </header>
 
-        {/* Main Auth Card */}
-        <div className="v2-card mx-auto w-full max-w-[440px] p-6 sm:p-8 lg:my-auto lg:border-none lg:bg-transparent lg:p-0 lg:shadow-none">
+        {/* Main Auth Card — FigCraft M1_Card / M2_Card / M3_Card on Mobile, borderless on Desktop */}
+        <div className="v3-mobile-sheet mx-auto w-full max-w-[440px] p-5 sm:p-6 lg:my-auto lg:p-0">
+          {/* Mobile-only Card Badge Pill (M1_Bdg / M2_Bdg / M3_Bdg) */}
+          <div className="lg:hidden">
+            <span
+              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11.5px] font-semibold"
+              style={{
+                backgroundColor: "var(--v2-accent-soft)",
+                color: "var(--v2-accent-soft-txt)",
+              }}
+            >
+              {recover ? (
+                <Mail className="size-3.5" aria-hidden="true" />
+              ) : update ? (
+                <ShieldCheck className="size-3.5" aria-hidden="true" />
+              ) : (
+                <LockKeyhole className="size-3.5" aria-hidden="true" />
+              )}
+              {mobileCardBadge}
+            </span>
+          </div>
+
+          {/* Desktop Heading Block (>= lg — untouched) */}
           <div className="hidden lg:block">
             <div
               className="mb-4 inline-flex size-12 items-center justify-center rounded-2xl"
@@ -188,19 +255,40 @@ export function V3AuthScreen({
             </p>
           </div>
 
-          {/* Verified Email Pill (Update / Invite Mode) */}
+          {/* Mobile-only Recover Info Callout (M3_Inf) */}
+          {recover && (
+            <div
+              className="mt-3.5 flex items-start gap-2.5 rounded-2xl border px-3.5 py-3 text-[12px] leading-relaxed lg:hidden"
+              style={{
+                backgroundColor: "var(--v2-warn-bg)",
+                borderColor: "rgba(217, 119, 6, 0.24)",
+                color: "var(--v2-warn-txt)",
+              }}
+            >
+              <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <p>
+                Tautan undangan kedaluwarsa atau lupa kata sandi? Masukkan email terdaftar untuk tautan baru.
+              </p>
+            </div>
+          )}
+
+          {/* Verified Email Pill (Update / Invite Mode — FigCraft M2_Ver) */}
           {update && email && (
             <div
-              className="mt-1 flex items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 lg:mt-6"
-              style={{ backgroundColor: "var(--v2-accent-soft)", color: "var(--v2-accent-soft-txt)" }}
+              className="mt-3.5 flex items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 lg:mt-6 lg:border-transparent"
+              style={{
+                backgroundColor: "var(--v2-accent-soft)",
+                borderColor: "rgba(20, 184, 166, 0.28)",
+                color: "var(--v2-accent-soft-txt)",
+              }}
             >
               <div className="flex min-w-0 items-center gap-2 text-xs font-semibold">
-                <Mail className="size-4 shrink-0" />
-                <span className="truncate">{email}</span>
+                <Mail className="size-4 shrink-0" aria-hidden="true" />
+                <span className="truncate" style={{ color: "var(--v2-ink)" }}>{email}</span>
               </div>
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/80 px-2 py-0.5 text-[10.5px] font-semibold text-teal-800 dark:bg-black/25 dark:text-teal-200">
-                <Check className="size-3" />
-                Terverifikasi
+              <span className="v2-teal-grad inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold text-white">
+                <Check className="size-3" aria-hidden="true" />
+                Aktif
               </span>
             </div>
           )}
@@ -214,14 +302,14 @@ export function V3AuthScreen({
             </div>
           )}
 
-          <form action={action} className="mt-5 space-y-4 lg:mt-6" key={mode}>
+          <form action={action} className="mt-4 space-y-4 lg:mt-6" key={mode}>
             <input type="hidden" name="mode" value={mode} />
             <input type="hidden" name="next" value={next} />
 
             {!update && (
               <div className="space-y-1.5">
                 <Label htmlFor="v3-email" className="text-xs font-semibold" style={{ color: "var(--v2-ink2)" }}>
-                  Alamat email
+                  {recover ? "Alamat email terdaftar" : "Alamat email"}
                 </Label>
                 <Input
                   id="v3-email"
@@ -231,7 +319,7 @@ export function V3AuthScreen({
                   autoComplete="email"
                   maxLength={254}
                   required
-                  className="h-11 rounded-2xl px-4 text-sm"
+                  className="v3-mobile-field h-11.5 rounded-[14px] px-4 text-sm lg:h-11 lg:rounded-2xl"
                 />
               </div>
             )}
@@ -265,7 +353,7 @@ export function V3AuthScreen({
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
                     required
-                    className="h-11 rounded-2xl pr-11 pl-4 text-sm"
+                    className="v3-mobile-field h-11.5 rounded-[14px] pr-11 pl-4 text-sm lg:h-11 lg:rounded-2xl"
                   />
                   <button
                     type="button"
@@ -279,7 +367,7 @@ export function V3AuthScreen({
                   </button>
                 </div>
 
-                {/* Live 4-Bar Strength Meter for Invite / Password Update */}
+                {/* Live 4-Bar Strength Meter for Invite / Password Update (M2_St1..4) */}
                 {update && (
                   <div className="space-y-1.5 pt-1">
                     <div className="grid grid-cols-4 gap-1.5">
@@ -294,12 +382,12 @@ export function V3AuthScreen({
                         />
                       ))}
                     </div>
-                    <div className="flex items-center justify-between text-xs">
+                    <div className="flex items-center justify-between gap-2 text-[11.5px]">
                       <span style={{ color: "var(--v2-ink3)" }}>
-                        Minimal 8 karakter, kombinasi huruf &amp; angka.
+                        Minimal 8 karakter · Kombinasi huruf &amp; angka
                       </span>
                       <span
-                        className="font-semibold"
+                        className="shrink-0 font-semibold"
                         style={{ color: strength.score > 0 ? strength.color : "var(--v2-ink4)" }}
                       >
                         {strength.label}
@@ -315,21 +403,32 @@ export function V3AuthScreen({
                 <Label htmlFor="v3-password-confirm" className="text-xs font-semibold" style={{ color: "var(--v2-ink2)" }}>
                   Ulangi kata sandi baru
                 </Label>
-                <Input
-                  id="v3-password-confirm"
-                  name="passwordConfirm"
-                  type={visible ? "text" : "password"}
-                  placeholder="Ketik ulang kata sandi baru"
-                  autoComplete="new-password"
-                  minLength={8}
-                  maxLength={256}
-                  value={confirmation}
-                  onChange={(event) => setConfirmation(event.target.value)}
-                  aria-invalid={mismatch}
-                  aria-describedby="v3-password-match"
-                  required
-                  className="h-11 rounded-2xl px-4 text-sm"
-                />
+                <div className="relative">
+                  <Input
+                    id="v3-password-confirm"
+                    name="passwordConfirm"
+                    type={visible ? "text" : "password"}
+                    placeholder="Ketik ulang kata sandi baru"
+                    autoComplete="new-password"
+                    minLength={8}
+                    maxLength={256}
+                    value={confirmation}
+                    onChange={(event) => setConfirmation(event.target.value)}
+                    aria-invalid={mismatch}
+                    aria-describedby="v3-password-match"
+                    required
+                    className="v3-mobile-field h-11.5 rounded-[14px] pr-10 pl-4 text-sm lg:h-11 lg:rounded-2xl"
+                    style={matched ? { borderColor: "#10B981" } : undefined}
+                  />
+                  {matched && (
+                    <span
+                      className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-emerald-600 dark:text-emerald-400"
+                      aria-hidden="true"
+                    >
+                      <Check className="size-4" />
+                    </span>
+                  )}
+                </div>
                 <p
                   id="v3-password-match"
                   className="text-xs font-medium"
@@ -345,9 +444,17 @@ export function V3AuthScreen({
                   {confirmation
                     ? mismatch
                       ? "Kedua kata sandi belum sama."
-                      : "Kedua kata sandi sudah sama."
+                      : "✓ Kedua kata sandi sudah sama."
                     : "Ketik kembali kata sandi untuk memastikan tidak ada salah ketik."}
                 </p>
+              </div>
+            )}
+
+            {/* Mobile-only Live Encrypted Session Indicator (FigCraft M1_SD + M1_ST) */}
+            {mode === "login" && (
+              <div className="flex items-center gap-2 pt-0.5 text-[11.5px] lg:hidden" style={{ color: "var(--v2-ink3)" }}>
+                <span className="size-2 shrink-0 rounded-full bg-emerald-500" aria-hidden="true" />
+                <span>Sesi terenkripsi · Autentikasi Supabase</span>
               </div>
             )}
 
@@ -376,7 +483,7 @@ export function V3AuthScreen({
             <button
               type="submit"
               disabled={pending || bridge.verifying || mismatch}
-              className="v2-teal-grad inline-flex h-12 w-full items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold text-white shadow-md transition-opacity hover:opacity-95 disabled:opacity-50"
+              className="v2-teal-grad inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl px-5 text-sm font-semibold text-white shadow-md transition-all hover:opacity-95 active:scale-[0.99] disabled:opacity-50 lg:rounded-full"
             >
               <span>
                 {pending || bridge.verifying
@@ -393,16 +500,57 @@ export function V3AuthScreen({
             </button>
           </form>
 
-          {/* Security Footer Box */}
-          <div
-            className="v2-tile mt-5 flex items-start gap-2.5 p-3.5 text-xs leading-relaxed"
-            style={{ color: "var(--v2-ink3)" }}
-          >
-            <ShieldCheck className="mt-0.5 size-4 shrink-0" style={{ color: "var(--v2-accent)" }} />
-            <p>Akses khusus anggota tim AJM yang telah diundang dan diverifikasi oleh Admin.</p>
-          </div>
+          {/* Mobile-only Recover Confirmation Hint (FigCraft M3_Ok) */}
+          {recover && (
+            <div
+              className="mt-4 flex items-start gap-2.5 rounded-2xl border px-3.5 py-3 text-[11.5px] leading-relaxed lg:hidden"
+              style={{
+                backgroundColor: "var(--v2-accent-soft)",
+                borderColor: "rgba(20, 184, 166, 0.25)",
+                color: "var(--v2-accent-soft-txt)",
+              }}
+            >
+              <Check className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+              <p>Tautan pemulihan akan dikirim ke email Anda jika terdaftar di workspace.</p>
+            </div>
+          )}
 
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          {/* Hairline Divider on Mobile (M1_Div) */}
+          {!recover && (
+            <div className="my-4 h-px w-full lg:hidden" style={{ backgroundColor: "var(--v2-divider)" }} />
+          )}
+
+          {/* Security Footer Box (M1_Sec / M2_Sec) */}
+          {!recover && (
+            <div
+              className="v3-hero-inner flex items-start gap-2.5 border p-3.5 text-xs leading-relaxed lg:v2-tile lg:mt-5 lg:border-transparent"
+              style={{ color: "var(--v2-ink3)", borderColor: "var(--v2-divider)" }}
+            >
+              <ShieldCheck className="mt-0.5 size-4 shrink-0" style={{ color: "var(--v2-accent)" }} />
+              <p>
+                {update
+                  ? "Kata sandi dibuat oleh Anda dan tidak pernah dikirim melalui email."
+                  : "Akses khusus anggota tim yang telah diundang oleh admin workspace AJM."}
+              </p>
+            </div>
+          )}
+
+          {/* Mobile-only Back to Login link inside Card for Recover & Update modes (M2_Bk / M3_Bk) */}
+          {(recover || update) && (
+            <div className="mt-4 text-center lg:hidden">
+              <Link
+                href={loginPath}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold transition-opacity active:opacity-75"
+                style={{ color: "var(--v2-accent-soft-txt)" }}
+              >
+                <ArrowLeft className="size-3.5" aria-hidden="true" />
+                Kembali ke halaman masuk (/login)
+              </Link>
+            </div>
+          )}
+
+          {/* Desktop Footer Links (>= lg — untouched) */}
+          <div className="mt-5 hidden flex-wrap items-center justify-between gap-2 text-xs lg:flex">
             <Link
               href={recover || update ? loginPath : progressPath}
               className="inline-flex items-center gap-1.5 font-semibold transition-opacity hover:opacity-80"
@@ -412,7 +560,7 @@ export function V3AuthScreen({
               {recover || update ? "Kembali ke halaman masuk" : "Lihat portal progres publik"}
             </Link>
 
-            {mode === "login" && (
+            {mode === "login" && loginPath.startsWith("/cobaadmin3") && (
               <Link
                 href="/cobaadmin3/reset-password?preview=invite"
                 className="font-semibold hover:underline"
@@ -424,6 +572,59 @@ export function V3AuthScreen({
           </div>
         </div>
 
+        {/* MOBILE STANDALONE PUBLIC PORTAL CARD (FigCraft M1_Pub / M3_Pub — < lg) */}
+        {!update && (
+          <Link
+            href={progressPath}
+            className="v2-card mx-auto mt-3.5 flex w-full max-w-[440px] items-center justify-between gap-3 px-4 py-3.5 transition-transform active:scale-[0.99] lg:hidden"
+          >
+            <div className="min-w-0">
+              <p className="text-[11.5px]" style={{ color: "var(--v2-ink3)" }}>
+                {recover
+                  ? "Hanya ingin memantau progres pekerjaan?"
+                  : "Bukan admin? Pantau progres proyek publik"}
+              </p>
+              <p
+                className="mt-0.5 text-[13.5px] font-bold"
+                style={{ color: "var(--v2-accent-soft-txt)" }}
+              >
+                {recover
+                  ? "Buka portal publik (/progress) →"
+                  : "Lihat progres proyek (/progress)"}
+              </p>
+            </div>
+            <span
+              className="grid size-9 shrink-0 place-items-center rounded-full"
+              style={{
+                backgroundColor: "var(--v2-accent-soft)",
+                color: "var(--v2-accent-soft-txt)",
+              }}
+            >
+              <ArrowUpRight className="size-4" aria-hidden="true" />
+            </span>
+          </Link>
+        )}
+
+        {/* Mobile Subtle Footer Caption anchored cleanly at bottom (< lg) */}
+        <div className="mx-auto mt-auto flex w-full max-w-[440px] flex-col items-center gap-1.5 pt-5 text-center text-[11.5px] lg:hidden">
+          {mode === "login" && loginPath.startsWith("/cobaadmin3") && (
+            <Link
+              href="/cobaadmin3/reset-password?preview=invite"
+              className="font-semibold"
+              style={{ color: "var(--v2-accent-soft-txt)" }}
+            >
+              Pratinjau halaman undangan admin →
+            </Link>
+          )}
+          <p style={{ color: "var(--v2-ink4)" }}>
+            {recover
+              ? "Pemulihan Akun · AJM Monitoring Workspace"
+              : update
+                ? "Aktivasi Akun Undangan · AJM Monitoring"
+                : "AJM Monitoring · 4 Plant (MF, KF, HO, SB)"}
+          </p>
+        </div>
+
         <footer
           className="mt-8 hidden items-center justify-between text-xs lg:flex"
           style={{ color: "var(--v2-ink4)" }}
@@ -433,7 +634,7 @@ export function V3AuthScreen({
         </footer>
       </section>
 
-      {/* DESKTOP RIGHT OBSIDIAN SHOWCASE PANEL (>= lg) — D1 / D2 */}
+      {/* DESKTOP RIGHT OBSIDIAN SHOWCASE PANEL (>= lg) — D1 / D2 (100% untouched) */}
       <aside className="relative hidden overflow-hidden p-5 lg:col-span-6 lg:flex xl:col-span-7">
         <div
           className="v3-blueprint-grid relative flex w-full flex-col justify-between overflow-hidden rounded-[32px] p-10 text-white xl:p-12"

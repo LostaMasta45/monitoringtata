@@ -6,9 +6,17 @@ import { readFilters, role, urlFilters, uuid, type Search } from "@/lib/domain";
 import { getDashboard, getPlants, getProfile } from "@/lib/project-queries";
 import { SettingsActions, ShareWorkspace } from "@/components/settings-actions";
 import { V2ThemeSettingsCard } from "@/components/cobaadmin2/theme-settings-card";
-import { fullRupiah, initialsOf } from "@/components/cobaadmin2/format";
+import { V3SettingsMembersMobile } from "@/components/cobaadmin3/settings-members-mobile";
+import { fullRupiah, initialsOf, plantTag } from "@/components/cobaadmin2/format";
 
 export const metadata = { title: "Pengaturan Workspace" };
+
+const PLANT_BADGE_STYLES = [
+  { bg: "var(--v2-accent-soft)", ink: "var(--v2-accent-soft-txt)" },
+  { bg: "var(--v2-warn-bg)", ink: "var(--v2-warn-txt)" },
+  { bg: "rgba(37, 99, 235, 0.12)", ink: "#2563EB" },
+  { bg: "rgba(124, 58, 237, 0.12)", ink: "#7C3AED" },
+];
 
 export default async function CobaAdmin3Settings({
   params,
@@ -152,7 +160,7 @@ export default async function CobaAdmin3Settings({
           </div>
         </section>
 
-        {/* DESKTOP HEADER ROW (>= lg) */}
+        {/* DESKTOP HEADER ROW (>= lg — 100% untouched) */}
         <div className="hidden flex-wrap items-end justify-between gap-4 lg:flex">
           <div className="min-w-0">
             <h1
@@ -317,20 +325,29 @@ export default async function CobaAdmin3Settings({
                 </span>
               </div>
 
-              {/* Mobile Plant Cards */}
-              <div className="space-y-2.5 sm:hidden">
-                {plants.map((plant) => {
+              {/* Mobile Plant Cards (FigCraft Card_Plants10 with colored Plant Code badges) */}
+              <div className="space-y-2 sm:hidden">
+                {plants.map((plant, idx) => {
                   const stat =
                     plantStatsById.get(plant.id) ?? plantStatsByName.get(plant.name.toLowerCase());
+                  const badgeStyle = PLANT_BADGE_STYLES[idx % PLANT_BADGE_STYLES.length];
                   return (
-                    <div key={plant.id} className="v2-tile flex items-center justify-between gap-3 p-3.5">
-                      <div className="min-w-0">
-                        <p className="truncate text-[13px] font-semibold" style={{ color: "var(--v2-ink)" }}>
-                          {plant.name}
-                        </p>
-                        <p className="v2-money v2-num mt-0.5 text-xs font-semibold" style={{ color: "var(--v2-ink2)" }}>
-                          {stat ? fullRupiah(stat.value) : "Rp 0"} · {stat?.count ?? 0} PO
-                        </p>
+                    <div key={plant.id} className="v2-tile flex items-center justify-between gap-3 p-3">
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <span
+                          className="grid h-7 min-w-8 shrink-0 place-items-center rounded-lg px-1.5 text-[10.5px] font-bold"
+                          style={{ backgroundColor: badgeStyle.bg, color: badgeStyle.ink }}
+                        >
+                          {plantTag(plant.name, idx)}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="truncate text-[13px] font-semibold" style={{ color: "var(--v2-ink)" }}>
+                            {plant.name}
+                          </p>
+                          <p className="v2-money v2-num mt-0.5 text-[11.5px] font-semibold" style={{ color: "var(--v2-ink2)" }}>
+                            {stat?.count ?? 0} PO · {stat ? fullRupiah(stat.value) : "Rp 0"}
+                          </p>
+                        </div>
                       </div>
                       <span
                         className="shrink-0 rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold"
@@ -347,7 +364,7 @@ export default async function CobaAdmin3Settings({
                 })}
               </div>
 
-              {/* Desktop Plant Table */}
+              {/* Desktop Plant Table (>= sm — 100% untouched) */}
               <div className="hidden sm:block">
                 <div
                   className="grid grid-cols-[minmax(0,1.4fr)_88px_124px_84px] items-center gap-4 rounded-[12px] px-3.5 py-2.5 text-[11.5px] font-medium whitespace-nowrap"
@@ -398,15 +415,30 @@ export default async function CobaAdmin3Settings({
 
             {/* Akses Anggota & Keamanan */}
             <section className="v2-card p-5 sm:p-6">
-              <div className="mb-4">
-                <h2 className="text-[16px] font-semibold tracking-[-0.02em]" style={{ color: "var(--v2-ink)" }}>
-                  Akses Anggota &amp; Keamanan
-                </h2>
-                <p className="mt-0.5 text-xs" style={{ color: "var(--v2-ink3)" }}>
-                  Undang anggota baru, kelola peran Admin atau Viewer, dan atur akses workspace.
-                </p>
+              <div className="mb-4 flex items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-[16px] font-semibold tracking-[-0.02em]" style={{ color: "var(--v2-ink)" }}>
+                    Akses Anggota &amp; Keamanan
+                  </h2>
+                  <p className="mt-0.5 text-xs" style={{ color: "var(--v2-ink3)" }}>
+                    Undang anggota baru, kelola peran Admin atau Viewer, dan atur akses workspace.
+                  </p>
+                </div>
+                <span
+                  className="v2-num shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold lg:hidden"
+                  style={{ backgroundColor: "var(--v2-accent-soft)", color: "var(--v2-accent-soft-txt)" }}
+                >
+                  {members.length} Anggota
+                </span>
               </div>
-              <SettingsActions slug={workspace} members={members} user={member.user.id} />
+
+              {/* Mobile FigCraft 10 Compact Members & Invite (< lg) */}
+              <V3SettingsMembersMobile slug={workspace} members={members} user={member.user.id} />
+
+              {/* Desktop SettingsActions (>= lg — 100% untouched) */}
+              <div className="hidden lg:block">
+                <SettingsActions slug={workspace} members={members} user={member.user.id} />
+              </div>
             </section>
           </div>
         </div>

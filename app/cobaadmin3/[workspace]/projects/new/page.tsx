@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { pageMember } from "@/lib/access";
 import { urlFilters, type Search } from "@/lib/domain";
 import { getPlants } from "@/lib/project-queries";
-import { POForm } from "@/components/po-form";
+import { V3POForm } from "@/components/cobaadmin3/po-form-v3";
 
 export const metadata = { title: "Tambah PO" };
 
@@ -22,32 +22,37 @@ export default async function CobaAdmin3NewProject({
 
   return (
     <div className="lg:space-y-5">
-      {/* MOBILE CURVED CANOPY HEADER (< lg) — connects seamlessly to overlapping form card below */}
+      {/* MOBILE CURVED CANOPY HEADER (< lg) — FigCraft 08 · Tambah PO */}
       <section className="v3-curved-header px-4 pt-1 pb-11 sm:px-5 lg:hidden">
-        <div className="flex items-center justify-between gap-2">
-          <Link
-            href={`${base}/projects${query}`}
-            className="v3-header-chip inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[11.5px] font-semibold"
-          >
-            <ArrowLeft className="size-3.5" />
-            Daftar PO
-          </Link>
-          <span className="v3-header-chip inline-flex h-7 items-center rounded-full px-2.5 text-[10.5px] font-semibold">
+        <div className="flex items-start justify-between gap-2.5">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <Link
+              href={`${base}/projects${query}`}
+              aria-label="Kembali ke Daftar PO"
+              className="v3-header-chip grid size-9 shrink-0 place-items-center rounded-full transition-transform active:scale-95"
+            >
+              <ArrowLeft className="size-4" />
+            </Link>
+            <div className="min-w-0">
+              <h1
+                className="truncate text-[18.5px] leading-tight font-bold tracking-[-0.025em]"
+                style={{ color: "var(--v3-header-ink)" }}
+              >
+                Tambah Purchase Order
+              </h1>
+              <p className="mt-0.5 truncate text-[11.5px]" style={{ color: "var(--v3-header-muted)" }}>
+                3 Bagian · Identitas, Jadwal &amp; Dokumen
+              </p>
+            </div>
+          </div>
+          <span className="v3-header-chip inline-flex h-6.5 shrink-0 items-center rounded-full px-2.5 text-[10.5px] font-semibold">
             PO Baru
           </span>
         </div>
-        <h1
-          className="mt-3 text-[20px] leading-tight font-bold tracking-[-0.025em]"
-          style={{ color: "var(--v3-header-ink)" }}
-        >
-          Tambah Purchase Order
-        </h1>
-        <p className="mt-1 text-[12px] leading-relaxed" style={{ color: "var(--v3-header-muted)" }}>
-          Identitas PO, jadwal target BAP, progres, dan dokumen penagihan.
-        </p>
       </section>
 
       <div className="mx-auto max-w-4xl px-4 sm:px-5 lg:space-y-5 lg:px-0">
+        {/* Desktop Header (>= lg — 100% untouched) */}
         <div className="hidden space-y-3 lg:block">
           <Link
             href={`${base}/projects${query}`}
@@ -70,8 +75,9 @@ export default async function CobaAdmin3NewProject({
           </div>
         </div>
 
-        <div className="v2-card relative z-10 -mt-7 p-5 sm:p-7 lg:mt-0">
-          <POForm slug={workspace} plants={plants} back={`${base}/projects${query}`} query={query} />
+        {/* Overlapping Mobile Sections (no outer double card on < lg; crisp .v2-card wrapper on >= lg) */}
+        <div className="relative z-10 -mt-7 lg:mt-0 lg:rounded-[24px] lg:border lg:border-[var(--v2-border)] lg:bg-[var(--v2-surface)] lg:p-7">
+          <V3POForm slug={workspace} plants={plants} back={`${base}/projects${query}`} query={query} />
         </div>
       </div>
     </div>
