@@ -1,10 +1,23 @@
 ﻿import { describe,expect,it } from "vitest";
-import { alarmFor,readFilters,rupiah,safeNext,todayWib } from "../lib/domain";
+import { alarmFor,projectInput,readFilters,rupiah,safeNext,todayWib } from "../lib/domain";
 import fixtures from "./fixtures/acceptance-fixtures.json";
 import { protectCell } from "../lib/export";
 import { inspectFile } from "../lib/file-format";
 
 describe("AJM domain contracts",()=>{
+  it("accepts grouped rupiah for PO without silently changing decimals",()=>{
+    const amount = projectInput.shape.poValue;
+    expect(amount.parse("Rp 13.385.000")).toBe("13385000");
+    expect(amount.parse("9000000000000000")).toBe("9000000000000000");
+    for(const value of ["1.50","1,50","0","-100","9.000.000.000.000.001"])
+      expect(amount.safeParse(value).success).toBe(false);
+  });
+  it("shows PO from all years by default and honors explicit year filters",()=>{
+    expect(readFilters({}).year).toBeNull();
+    expect(readFilters({year:"all"}).year).toBeNull();
+    expect(readFilters({year:"2025"}).year).toBe(2025);
+    expect(readFilters({year:"2026"}).year).toBe(2026);
+  });
   it("uses WIB and follows all alarm fixtures",()=>{
     expect(todayWib(new Date("2026-12-07T17:00:00Z"))).toBe("2026-12-08");
     for(const fixture of fixtures.alarmCases){

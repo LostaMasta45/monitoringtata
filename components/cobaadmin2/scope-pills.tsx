@@ -85,6 +85,9 @@ export function V2ScopePills({
             style={{ color: "var(--v2-ink)" }}
           >
             <option value="all">Semua Tahun</option>
+            {filters.year !== null && !years.includes(filters.year) && (
+              <option value={filters.year}>Tahun {filters.year}</option>
+            )}
             {years.map((y) => (
               <option key={y} value={String(y)}>
                 Tahun {y}

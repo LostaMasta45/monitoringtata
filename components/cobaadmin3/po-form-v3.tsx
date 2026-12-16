@@ -200,7 +200,8 @@ export function V3POForm({
         payload: values,
       });
       if (!result.ok) {
-        setMessage(result.error.message);
+        setMessage(result.error.message + " Referensi: " + result.error.requestId);
+        toast.error(result.error.message);
         const allowed = Object.keys(defaults(project));
         for (const [field, messages] of Object.entries(result.error.fieldErrors ?? {})) {
           if (allowed.includes(field)) {
@@ -228,7 +229,16 @@ export function V3POForm({
 
   return (
     <div className="max-w-3xl">
-      <form className="grid gap-3.5 lg:gap-5" onSubmit={handleSubmit(validate)}>
+      <form
+        className="grid gap-3.5 lg:gap-5"
+        noValidate
+        onSubmit={handleSubmit(validate, (invalid) => {
+          const first = Object.values(invalid)[0];
+          const feedback = "PO belum disimpan. " + (first?.message || "Periksa kembali isian yang ditandai.");
+          setMessage(feedback);
+          toast.error(feedback);
+        })}
+      >
         <fieldset disabled={pending || Boolean(saved)} className="grid min-w-0 gap-3.5 lg:gap-5">
           {/* SECTION 1: IDENTITAS PO (Overlaps curved canopy on Mobile via .v3-mobile-sheet) */}
           <section className="v3-mobile-sheet grid gap-3.5 p-4 lg:gap-4 lg:rounded-xl lg:border lg:bg-card lg:p-6 lg:shadow-none">
@@ -296,7 +306,6 @@ export function V3POForm({
                   className="v3-mobile-field numeric h-10 px-3 text-[13px] lg:h-11 lg:rounded-md"
                   inputMode="numeric"
                   placeholder="420000000"
-                  maxLength={16}
                   {...register("poValue")}
                 />
                 {error("poValue")}
@@ -567,6 +576,7 @@ export function V3POForm({
 
         {/* Action Bar — FigCraft StickyBar08 on Mobile (< lg), original sticky bar on Desktop (>= lg) */}
         <div className="v2-card grid gap-2.5 p-3.5 lg:sticky lg:bottom-0 lg:z-10 lg:rounded-none lg:border-0 lg:border-t lg:bg-background lg:p-0 lg:py-3 lg:shadow-none">
+          {!online && <p role="alert">Perangkat offline. Sambungkan internet untuk menyimpan PO.</p>}
           {message && (
             <p
               role="alert"
@@ -658,7 +668,7 @@ export function V3POForm({
                 {pending ? "Mengunggah…" : "Coba lagi unggahan"}
               </Button>
             ) : (
-              <Button disabled={busy || conflict} className="min-h-11">
+              <Button type="submit" disabled={busy || conflict} className="min-h-11">
                 {pending ? "Menyimpan…" : project ? "Simpan perubahan" : "Simpan PO"}
               </Button>
             )}

@@ -19,6 +19,11 @@ const envelope = z.discriminatedUnion("operation", [
 ]);
 
 export async function saveProject(slug: string, input: unknown): Promise<Result<{ id: string; version: number }>> {
+  function report(failure: ReturnType<typeof fail>, dbCode?: string) {
+    const { code, requestId, fieldErrors } = failure.error;
+    console.error("po_save_failed", { code, requestId, dbCode, fields: Object.keys(fieldErrors ?? {}) });
+    return failure;
+  }
   try {
     const m = await member(slug,true);
     const parsed = envelope.safeParse(input);
@@ -28,22 +33,22 @@ export async function saveProject(slug: string, input: unknown): Promise<Result<
         const key = String(issue.path.at(-1) ?? "form");
         (errors[key] ??= []).push(issue.message);
       }
-      return fail("VALIDATION", errors);
+      return report(fail("VALIDATION", errors));
     }
     const { id, operation, payload } = parsed.data;
     const res = await m.db.rpc("mutate_project", {
       target:m.workspace.id, project:id, operation, expected:"expected" in parsed.data ? parsed.data.expected : null, payload,
     });
-    if (res.error) return dbFailure(res.error);
+    if (res.error) return report(dbFailure(res.error), res.error.code);
     const data = z.object({id:uuid,version}).safeParse(res.data);
-    if (!data.success) return fail("SERVER");
+    if (!data.success) return report(fail("SERVER"));
     revalidatePath("/w/" + slug, "layout");
     revalidatePrimaryWorkspace(slug);
     revalidatePath("/cobaadmin2/" + slug, "layout");
     revalidatePath("/cobaadmin3/" + slug, "layout");
     return {ok:true,data:data.data};
   } catch (error) {
-    return handleError(error);
+    return report(handleError(error));
   }
 }
 

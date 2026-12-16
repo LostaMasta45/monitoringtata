@@ -47,7 +47,7 @@ export function readFilters(raw: Search) {
   const size = scalar(raw.size);
   const page = Number(scalar(raw.page));
   return {
-    year: year === "all" ? null : year && /^[0-9]{1,4}$/.test(year) && Number(year) > 0 && Number(year) < 9999 ? Number(year) : Number(todayWib().slice(0, 4)),
+    year: year && /^[0-9]{1,4}$/.test(year) && Number(year) > 0 && Number(year) < 9999 ? Number(year) : null,
     plant: uuid.safeParse(scalar(raw.plant)).data ?? null,
     q: (scalar(raw.q) ?? "").trim().slice(0, 100),
     status: stage.safeParse(scalar(raw.status)).data ?? null,
@@ -99,7 +99,10 @@ export const projectInput = milestoneBase.extend({
   poNumber: z.string().trim().min(1, "Nomor PO wajib diisi.").max(100),
   plantId: z.uuid({error:"Pilih plant terlebih dahulu."}),
   description: z.string().trim().min(1, "Deskripsi wajib diisi.").max(500),
-  poValue: z.string().regex(/^[1-9][0-9]{0,15}$/, "Masukkan rupiah bulat lebih dari nol.")
+  poValue: z.string().trim()
+    .transform((value) => /^(?:Rp\.?\s*)?(?:[1-9]\d{0,2}(?:\.\d{3})+|[1-9]\d*)$/i.test(value)
+      ? value.replace(/\D/g, "") : value)
+    .pipe(z.string().regex(/^[1-9][0-9]{0,15}$/, "Masukkan rupiah bulat lebih dari nol."))
     .refine((v) => /^\d+$/.test(v) && BigInt(v) <= 9000000000000000n, "Nilai PO melampaui batas."),
   pic: z.string().trim().max(150).nullable(),
   poDate: isoDate,
